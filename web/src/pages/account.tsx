@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NameFields } from "../components/nameFields.tsx";
+import { SignInMethods } from "../components/signInMethods.tsx";
 import { Button, Card, Confirm, Field, Problem } from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useMe } from "../lib/session.tsx";
@@ -47,6 +48,7 @@ export const AccountPage = () => {
 					</div>
 				</form>
 			</Card>
+			<SignInMethods />
 			{me.role !== "owner" && (
 				<Card title="Delete account">
 					<p className="text-fg-muted">

@@ -87,6 +87,38 @@ export const loginLinks = pgTable("login_links", {
 	expiresAt: at("expires_at").notNull(),
 });
 
+/** For those who chose one. */
+export const passwords = pgTable("passwords", {
+	userId: userId().primaryKey(),
+	hash: text().notNull(),
+	changedAt: at("changed_at").notNull().defaultNow(),
+});
+
+/** Accounts elsewhere that sign someone in. */
+export const identities = pgTable(
+	"identities",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		userId: userId(),
+		// See oauth.ts
+		provider: text().notNull(),
+		subject: text().notNull(),
+		name: text().notNull(),
+		createdAt: createdAt(),
+	},
+	(t) => [
+		uniqueIndex("identities_subject").on(t.provider, t.subject),
+		uniqueIndex("identities_user").on(t.userId, t.provider),
+	],
+);
+
+/** Passwords tried lately, by username and by address. */
+export const attempts = pgTable("attempts", {
+	key: text().primaryKey(),
+	count: integer().notNull(),
+	resetAt: at("reset_at").notNull(),
+});
+
 /** A browser signed in to the panel. */
 export const sessions = pgTable(
 	"sessions",

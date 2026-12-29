@@ -1,5 +1,6 @@
 import type { Config } from "./config.ts";
 import type { Db } from "./db/index.ts";
+import { openProviders, type Provider } from "./oauth.ts";
 import type { BackupLimits } from "./services/backups.ts";
 import type { Storage } from "./storage/index.ts";
 
@@ -10,6 +11,8 @@ export interface Context {
 	/** The address people open, without a slash at its end */
 	origin: string;
 	limits: BackupLimits;
+	/** The ways to sign in besides links and codes */
+	signIn: { passwords: boolean; providers: Provider[] };
 }
 
 export const contextOf = (
@@ -24,6 +27,10 @@ export const contextOf = (
 		quota: config.QUOTA_MB,
 		maxBackup: config.MAX_BACKUP_MB,
 		keep: config.KEEP_BACKUPS,
+	},
+	signIn: {
+		passwords: config.PASSWORDS,
+		providers: openProviders(config),
 	},
 });
 

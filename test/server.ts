@@ -6,6 +6,7 @@ import pg from "pg";
 import { createApp } from "../server/app.ts";
 import { type Db, openDb } from "../server/db/index.ts";
 import { openLocalDb } from "../server/db/memory.ts";
+import type { Provider } from "../server/oauth.ts";
 import { challengeOf } from "../server/services/tokens.ts";
 import { createInvite, ownerInvite } from "../server/services/users.ts";
 import { localStorage } from "../server/storage/local.ts";
@@ -34,7 +35,7 @@ const testDb = async (): Promise<{ db: Db; close: () => Promise<unknown> }> => {
 	};
 };
 
-export const startServer = async (limits = {}) => {
+export const startServer = async (limits = {}, providers: Provider[] = []) => {
 	const { db, close } = await testDb();
 	const dir = await mkdtemp(join(tmpdir(), "launchleg-cloud-"));
 	const storage = await localStorage(dir);
@@ -43,11 +44,12 @@ export const startServer = async (limits = {}) => {
 		storage,
 		origin: ORIGIN,
 		limits: { quota: 10 * MB, maxBackup: 5 * MB, keep: 3, ...limits },
+		signIn: { passwords: true, providers },
 	});
 
 	/** A browser: keeps its cookie and says where it is. */
 	const browser = () => {
-		let cookie = "";
+		const cookies = new Map<string, string>();
 		return async (
 			method: string,
 			path: string,
@@ -58,14 +60,17 @@ export const startServer = async (limits = {}) => {
 				method,
 				headers: {
 					Origin: ORIGIN,
-					Cookie: cookie,
+					Cookie: [...cookies].map((pair) => pair.join("=")).join("; "),
 					...(body !== undefined && { "Content-Type": "application/json" }),
 					...headers,
 				},
 				body: body === undefined ? undefined : JSON.stringify(body),
 			});
-			const set = response.headers.get("Set-Cookie");
-			if (set) cookie = set.split(";")[0] ?? "";
+			for (const set of response.headers.getSetCookie()) {
+				const [name = "", value = ""] = (set.split(";")[0] ?? "").split("=");
+				if (value) cookies.set(name, value);
+				else cookies.delete(name);
+			}
 			return response;
 		};
 	};

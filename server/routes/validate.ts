@@ -7,6 +7,7 @@ import { ApiError } from "../errors.ts";
 // Messages of shared/schemas.ts that say more than "invalid"
 const CODES = new Set([
 	"code_invalid",
+	"password_short",
 	"username_invalid",
 	"username_reserved",
 ]);

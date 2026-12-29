@@ -14,6 +14,7 @@ const config = readConfig({
 	DATA_DIR: "./data/dev",
 	// Steam listens on 8080 of this computer
 	PORT: "8790",
+	PASSWORDS: "true",
 	...process.env,
 });
 mkdirSync(config.DATA_DIR, { recursive: true });

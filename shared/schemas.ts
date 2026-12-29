@@ -46,6 +46,9 @@ export const displayNameSchema = line(40).transform((name) => name || null);
 
 export const tokenSchema = z.string().min(20).max(200);
 
+/** Length is what makes one hard to guess, so nothing else is asked for. */
+export const newPasswordSchema = z.string().min(10, "password_short").max(200);
+
 /** A code typed by hand; letters that look like digits are read as them. */
 export const signInCodeSchema = z
 	.string()

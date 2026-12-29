@@ -15,7 +15,7 @@ export const NameFields = ({
 	<>
 		<Field
 			label="Username"
-			hint="3 to 20 letters a-z, digits, hyphens or underscores. You don't sign in with it, and you can change it later."
+			hint="3 to 20 letters a-z, digits, hyphens or underscores. You can change it later."
 			value={name.username}
 			onChange={(event) => onChange({ ...name, username: event.target.value })}
 			autoComplete="username"

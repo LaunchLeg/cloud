@@ -4,7 +4,7 @@ A small server you run yourself for the [LaunchLeg](https://github.com/LaunchLeg
 launcher. It keeps save backups, settings, registries, collections and play time,
 so they follow you and the people you invite to other computers.
 
-- **No passwords.** People sign in with one-time links and codes, and connect launchers with a click.
+- **Simple to join.** People sign in with one-time links and, if you turn them on, passwords or Discord, Google, GitHub and OpenID Connect.
 - **Yours.** One container, PostgreSQL, and files on a disk or in an S3 bucket.
 - **Invitation only.** Nobody can make an account without a link from you.
 
@@ -47,6 +47,31 @@ To add another computer, choose **Get a code** under **Devices** where you are
 signed in, and type it on the other one. It works once, for 5 minutes. Someone who
 isn't signed in anywhere opens the panel from their connected launcher, or gets a
 **Sign-in link** from the owner, under **People**.
+
+### Passwords and other accounts
+
+One-time links and codes always work. These are off until you set them in `.env`:
+
+- **Passwords:** `PASSWORDS=true`. After 10 wrong ones a username's password stops
+  working for 15 minutes; links, codes and linked accounts still do.
+- **Discord, Google, GitHub:** register an application with them and set its
+  `..._CLIENT_ID` and `..._CLIENT_SECRET`.
+- **Your own server** (Authentik, Keycloak and others): `OIDC_ISSUER`,
+  `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_NAME` for the button.
+
+The redirect address to register is
+`https://<your domain>/api/panel/oauth/<provider>/callback`, where the provider is
+`discord`, `google`, `github` or `oidc`.
+
+People then add a password or link an account in the panel, under **Account**. A
+linked account never makes a new account here: that still takes an invitation.
+Someone who forgot their password gets a sign-in link from the owner, and can set a
+new one within 10 minutes of using it.
+
+Your proxy has to send `X-Forwarded-For`, as Caddy and `tailscale serve` do, or wrong
+passwords are only counted by username. Behind two proxies, such as Cloudflare in
+front of Caddy, everyone may count as one address: 50 wrong ones in 15 minutes then
+stop passwords for all.
 
 **A sign-in link is that person's account**: whoever opens it is signed in as
 them. The owner can make one for anybody, so only join a server whose owner you
@@ -143,6 +168,7 @@ TEST_S3=1 S3_ENDPOINT=... S3_BUCKET=... yarn test test/storage.test.ts
 | Folder | What is in it |
 | --- | --- |
 | `server/routes/` | `v1`: what launchers use, with a device's token. `panel`: what the page uses, with a cookie |
+| `server/oauth.ts` | Signing in with accounts elsewhere: a provider is an entry here |
 | `server/services/` | Everything the server does, and its queries |
 | `server/storage/` | Where files are: `local`, `s3` |
 | `shared/` | What requests may hold, checked on both sides |

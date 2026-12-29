@@ -7,6 +7,20 @@ export const api = hc<PanelApi>("/api/panel");
 const MESSAGES: Record<string, string> = {
 	link_expired: "This link was used already or is too old. Ask for a new one.",
 	code_invalid: "This code is wrong, was used already or is too old.",
+	password_wrong: "The username or the password is wrong.",
+	password_short: "Use at least 10 characters.",
+	password_needed: "Enter your current password.",
+	current_wrong: "The current password is wrong.",
+	too_many_attempts:
+		"Too many wrong passwords. Wait 15 minutes, or sign in another way.",
+	last_method:
+		"This is your only way to sign in by yourself. Add another one first.",
+	identity_unknown:
+		"No account here is linked to that one. Sign in another way, then link it under Account.",
+	identity_taken: "That account is already linked to someone here.",
+	oauth_failed: "The other service didn't answer as it should. Try again.",
+	oauth_cancelled: "Signing in there was cancelled.",
+	oauth_expired: "That took too long or began in another browser. Try again.",
 	username_taken: "Someone here has this username already.",
 	username_reserved: "This username can't be used.",
 	username_invalid: "Use 3 to 20 letters a-z, digits, hyphens or underscores.",
@@ -19,11 +33,14 @@ const MESSAGES: Record<string, string> = {
 	invalid: "The server didn't accept that.",
 };
 
+export const messageOf = (code: string) =>
+	MESSAGES[code] ?? "Something went wrong on the server. Try again.";
+
 export class RequestError extends Error {
 	readonly status: number;
 
 	constructor(status: number, code: string) {
-		super(MESSAGES[code] ?? "Something went wrong on the server. Try again.");
+		super(messageOf(code));
 		this.status = status;
 	}
 }

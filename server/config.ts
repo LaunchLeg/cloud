@@ -14,7 +14,9 @@ const megabytes = (fallback: number) =>
 const isLocal = ({ hostname }: URL) =>
 	hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 
-const base = z.object({
+const SIGN_IN = ["DISCORD", "GOOGLE", "GITHUB", "OIDC"] as const;
+
+const settings = z.object({
 	PUBLIC_URL: z
 		.url({ protocol: /^https?$/ })
 		.transform((url) => new URL(url))
@@ -42,6 +44,42 @@ const base = z.object({
 	// Only by invitation for now
 	REGISTRATION: z.literal("invite").default("invite"),
 	STORAGE: z.enum(["local", "s3"]).default("local"),
+	PASSWORDS: z.stringbool().default(false),
+	DISCORD_CLIENT_ID: z.string().optional(),
+	DISCORD_CLIENT_SECRET: z.string().optional(),
+	GOOGLE_CLIENT_ID: z.string().optional(),
+	GOOGLE_CLIENT_SECRET: z.string().optional(),
+	GITHUB_CLIENT_ID: z.string().optional(),
+	GITHUB_CLIENT_SECRET: z.string().optional(),
+	OIDC_CLIENT_ID: z.string().optional(),
+	OIDC_CLIENT_SECRET: z.string().optional(),
+	// Exactly as the provider calls itself
+	OIDC_ISSUER: z
+		.url({ protocol: /^https?$/ })
+		.refine(
+			(url) => url.startsWith("https:") || isLocal(new URL(url)),
+			"must be https:// (http:// only for localhost)",
+		)
+		.optional(),
+	OIDC_NAME: z.string().max(40).default("Single sign-on"),
+});
+
+// One without the other would leave the button out without a word
+const base = settings.superRefine((config, context) => {
+	const need = (name: keyof typeof config, other: keyof typeof config) => {
+		if (config[other] && !config[name])
+			context.addIssue({
+				code: "custom",
+				path: [name],
+				message: `is needed with ${other}`,
+			});
+	};
+	for (const name of SIGN_IN) {
+		need(`${name}_CLIENT_ID`, `${name}_CLIENT_SECRET`);
+		need(`${name}_CLIENT_SECRET`, `${name}_CLIENT_ID`);
+	}
+	need("OIDC_ISSUER", "OIDC_CLIENT_ID");
+	need("OIDC_CLIENT_ID", "OIDC_ISSUER");
 });
 
 const s3 = z.object({
@@ -65,7 +103,10 @@ export type S3Config = z.infer<typeof s3>;
 /** An empty value is none; NAME_FILE names a file with the value, as Docker's secrets are. */
 const withFiles = (env: Env): Env => {
 	const values: Env = {};
-	for (const name of [...Object.keys(base.shape), ...Object.keys(s3.shape)]) {
+	for (const name of [
+		...Object.keys(settings.shape),
+		...Object.keys(s3.shape),
+	]) {
 		const file = env[`${name}_FILE`];
 		values[name] =
 			(file ? readFileSync(file, "utf8").trim() : env[name]) || undefined;

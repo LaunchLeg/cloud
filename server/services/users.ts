@@ -22,7 +22,7 @@ export const profileOf = ({ id, username, displayName }: User) => ({
 	displayName,
 });
 
-const isTaken = (err: unknown): boolean => {
+export const isTaken = (err: unknown): boolean => {
 	const { code, cause } = err as { code?: string; cause?: unknown };
 	return code === "23505" || (cause !== undefined && isTaken(cause));
 };

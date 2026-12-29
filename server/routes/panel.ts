@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
 	connectSchema,
 	displayNameSchema,
+	newPasswordSchema,
 	signInCodeSchema,
 	tokenSchema,
 	usernameSchema,
@@ -27,6 +28,15 @@ import {
 	openBackup,
 	storageOf,
 } from "../services/backups.ts";
+import {
+	checkPassword,
+	findIdentity,
+	linkIdentity,
+	readMethods,
+	removePassword,
+	setPassword,
+	unlinkIdentity,
+} from "../services/methods.ts";
 import { SESSION_LIFE } from "../services/tokens.ts";
 import {
 	acceptInvite,
@@ -44,6 +54,7 @@ import {
 	renameUser,
 } from "../services/users.ts";
 import { sendBackup } from "./files.ts";
+import { trips } from "./oauth.ts";
 import { idParam, limitBody, valid } from "./validate.ts";
 
 type Session = NonNullable<Awaited<ReturnType<typeof readSession>>>;
@@ -56,10 +67,20 @@ const nameSchema = z.object({
 	displayName: displayNameSchema.default(null),
 });
 
+const tripSchema = z.object({ to: z.string().max(1500).default("/") });
+const currentSchema = z.object({ current: z.string().max(200).optional() });
+
+/**
+ * Whose request it is, as the proxy in front of this server says: the last one
+ * in the list, since a browser can send the header too.
+ */
+const addressOf = (c: HonoContext) =>
+	c.req.header("X-Forwarded-For")?.split(",").at(-1)?.trim();
+
 const MB = 1024 * 1024;
 
 /** What the panel's pages use, with a browser's session. */
-export const panel = ({ db, storage, origin, limits }: Context) => {
+export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 	const secure = origin.startsWith("https:");
 	// The prefix makes browsers refuse one that another subdomain set
 	const cookie = secure ? "__Host-session" : "session";
@@ -72,13 +93,22 @@ export const panel = ({ db, storage, origin, limits }: Context) => {
 	const remember = (c: HonoContext, token: string) =>
 		setCookie(c, cookie, token, { ...options, maxAge: SESSION_LIFE / 1000 });
 
-	const session = createMiddleware<Env>(async (c, next) => {
+	const oauth = trips(origin, signIn.providers);
+	const withPasswords = createMiddleware(async (_c, next) => {
+		if (!signIn.passwords) throw new ApiError(404, "not_found");
+		await next();
+	});
+
+	const currentSession = (c: HonoContext) => {
 		const token = getCookie(c, cookie);
-		const found = token && (await readSession(db, token));
+		return token ? readSession(db, token) : undefined;
+	};
+	const session = createMiddleware<Env>(async (c, next) => {
+		const found = await currentSession(c);
 		if (!found) throw new ApiError(401, "unauthorized");
 		c.set("user", found.user);
 		c.set("session", found.session);
-		if (found.renewed) remember(c, token);
+		if (found.renewed) remember(c, getCookie(c, cookie) as string);
 		await next();
 	});
 	const owner = createMiddleware<Env>(async (c, next) => {
@@ -163,6 +193,55 @@ export const panel = ({ db, storage, origin, limits }: Context) => {
 					return c.body(null, 204);
 				},
 			)
+			.get("/sign-in", (c) =>
+				c.json({
+					passwords: signIn.passwords,
+					providers: signIn.providers.map(({ id, name }) => ({ id, name })),
+				}),
+			)
+			.post(
+				"/login/password",
+				withPasswords,
+				valid(
+					"json",
+					z.object({
+						username: z.string().trim().toLowerCase().max(40),
+						password: z.string().max(200),
+					}),
+				),
+				async (c) => {
+					const { username, password } = c.req.valid("json");
+					const user = await checkPassword(
+						db,
+						username,
+						password,
+						addressOf(c),
+					);
+					remember(c, await startSession(db, user.id));
+					return c.body(null, 204);
+				},
+			)
+			.post("/oauth/:provider", valid("json", tripSchema), async (c) =>
+				c.json({
+					url: await oauth.start(c, c.req.param("provider"), {
+						to: c.req.valid("json").to,
+					}),
+				}),
+			)
+			.get("/oauth/:provider/callback", (c) => {
+				const id = c.req.param("provider");
+				return oauth.finish(c, id, async (identity, userId) => {
+					if (!userId) {
+						const found = await findIdentity(db, id, identity);
+						remember(c, await startSession(db, found));
+						return;
+					}
+					// Signed out, or as someone else, since
+					if ((await currentSession(c))?.user.id !== userId)
+						throw new ApiError(401, "unauthorized");
+					await linkIdentity(db, userId, id, identity);
+				});
+			})
 			.post(
 				"/login/code",
 				valid("json", z.object({ code: signInCodeSchema })),
@@ -186,6 +265,45 @@ export const panel = ({ db, storage, origin, limits }: Context) => {
 			.post("/logout", async (c) => {
 				await endSession(db, c.var.session.id);
 				deleteCookie(c, cookie, options);
+				return c.body(null, 204);
+			})
+			.get("/me/methods", async (c) =>
+				c.json(await readMethods(db, c.var.user.id, c.var.session)),
+			)
+			.put(
+				"/me/password",
+				withPasswords,
+				valid("json", currentSchema.extend({ password: newPasswordSchema })),
+				async (c) => {
+					const { current, password } = c.req.valid("json");
+					await setPassword(
+						db,
+						{ ...c.var, current, address: addressOf(c) },
+						password,
+					);
+					return c.body(null, 204);
+				},
+			)
+			.delete("/me/password", valid("json", currentSchema), async (c) => {
+				const { current } = c.req.valid("json");
+				await removePassword(
+					db,
+					{ ...c.var, current, address: addressOf(c) },
+					signIn,
+				);
+				return c.body(null, 204);
+			})
+			.post("/me/identities/:provider", valid("json", tripSchema), async (c) =>
+				c.json({
+					url: await oauth.start(c, c.req.param("provider"), {
+						to: c.req.valid("json").to,
+						userId: c.var.user.id,
+					}),
+				}),
+			)
+			.delete("/me/identities/:provider", async (c) => {
+				const provider = c.req.param("provider");
+				await unlinkIdentity(db, c.var.user.id, provider, signIn);
 				return c.body(null, 204);
 			})
 			.post("/sign-in-code", async (c) => {

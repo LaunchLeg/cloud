@@ -2,6 +2,7 @@ import { and, desc, eq, gt, lt } from "drizzle-orm";
 import type { ConnectRequest, Scope } from "../../shared/schemas.ts";
 import type { Db } from "../db/index.ts";
 import {
+	attempts,
 	connectCodes,
 	devices,
 	loginLinks,
@@ -180,4 +181,5 @@ export const forgetExpired = async (db: Db) => {
 	await db.delete(sessions).where(lt(sessions.expiresAt, now));
 	await db.delete(loginLinks).where(lt(loginLinks.expiresAt, now));
 	await db.delete(connectCodes).where(lt(connectCodes.expiresAt, now));
+	await db.delete(attempts).where(lt(attempts.resetAt, now));
 };
