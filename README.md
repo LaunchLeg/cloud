@@ -1,0 +1,149 @@
+# LaunchLeg Cloud
+
+A small server you run yourself for the [LaunchLeg](https://github.com/LaunchLeg/launcher)
+launcher. It keeps save backups, settings, registries, collections and play time,
+so they follow you and the people you invite to other computers.
+
+- **No passwords.** People sign in with one-time links and connect launchers with a click.
+- **Yours.** One container, PostgreSQL, and files on a disk or in an S3 bucket.
+- **Invitation only.** Nobody can make an account without a link from you.
+
+What is stored is not end-to-end encrypted: whoever runs the server can read it.
+
+## Set it up
+
+You need Docker and a domain name that points to the server, with ports 80 and
+443 open. Caddy gets the HTTPS certificate by itself.
+
+```sh
+cp .env.example .env      # set DOMAIN and POSTGRES_PASSWORD
+docker compose up -d
+docker compose logs cloud
+```
+
+The log has a link that makes the **owner's** account. Open it and choose a
+username. The link works once, for 24 hours; until there is an owner, each
+restart prints a new one.
+
+Then, in the launcher: **Settings → Launcher → Cloud**, enter
+`https://<your domain>` and choose **Connect**.
+
+### Without a public address
+
+Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). At home:
+
+- **Tailscale:** run the `cloud` service with port 8080 published on localhost,
+  then `tailscale serve --bg 8080`, and set `PUBLIC_URL` to the
+  `https://<machine>.<tailnet>.ts.net` address it gives.
+- **Your own proxy:** leave the `caddy` service out and send your proxy's
+  traffic to port 8080. `PUBLIC_URL` has to be the address people type.
+
+## People
+
+The owner invites others in the panel, under **People**. Each link makes one
+account. Someone who can't sign in any more gets a **Sign-in link** there, or
+opens the panel from their connected launcher.
+
+**A sign-in link is that person's account**: whoever opens it is signed in as
+them. The owner can make one for anybody, so only join a server whose owner you
+trust, and only send links privately.
+
+Locked out as the owner:
+
+```sh
+docker compose exec cloud node server/cli.ts login-link <username>
+```
+
+## Settings
+
+Set them in `.env`; [.env.example](.env.example) lists them all. A secret can come
+from a file instead: `S3_SECRET_ACCESS_KEY_FILE=/run/secrets/s3`.
+
+### Files in S3
+
+Save backups are in the `/data` volume unless `STORAGE=s3`. Any S3-compatible
+service works (AWS, Cloudflare R2, Backblaze B2, MinIO, SeaweedFS):
+
+```sh
+STORAGE=s3
+S3_ENDPOINT=https://s3.example.com   # leave out for AWS
+S3_REGION=auto
+S3_BUCKET=saves
+S3_ACCESS_KEY_ID=...
+S3_SECRET_ACCESS_KEY=...
+```
+
+Keep the bucket private: files always go through this server. It checks the
+storage when it starts, and doesn't start when it can't write there.
+
+To move from one to the other, set the `S3_*` values but not `STORAGE` yet, then:
+
+```sh
+docker compose stop cloud
+docker compose run --rm cloud node server/cli.ts storage-copy s3   # or: local
+# set STORAGE=s3 in .env
+docker compose up -d
+```
+
+It copies and checks every file, and deletes none.
+
+## Back it up
+
+Keep the database and the files (the `/data` volume, or the bucket):
+
+```sh
+docker compose exec -T db pg_dump -U cloud -Fc cloud > cloud.dump
+docker compose cp cloud:/data ./data-backup
+```
+
+To restore on a new server:
+
+```sh
+docker compose up -d db
+docker compose exec -T db pg_restore -U cloud -d cloud --clean --if-exists < cloud.dump
+docker compose up -d
+docker compose cp ./data-backup/. cloud:/data
+```
+
+## Update it
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+The database is brought up to date when the server starts. **A new major version
+of PostgreSQL** can't read the old one's files: dump the database, remove its
+volume, change the image's version and restore the dump.
+
+## Develop
+
+Node 22.18 or newer and Yarn 1. No Docker or database needed: development and
+the tests run PostgreSQL inside Node (PGlite).
+
+```sh
+yarn
+yarn dev        # the server, on port 8790; prints the owner's link
+yarn dev:web    # the panel, on http://localhost:5174
+yarn verify     # types, lint, tests, migrations and a build
+```
+
+After a change to `server/db/schema.ts`, run `yarn db:generate` and commit the
+migration. Tests that need the real thing:
+
+```sh
+TEST_DATABASE_URL=postgres://postgres:test@localhost/postgres yarn test
+TEST_S3=1 S3_ENDPOINT=... S3_BUCKET=... yarn test test/storage.test.ts
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `server/routes/` | `v1`: what launchers use, with a device's token. `panel`: what the page uses, with a cookie |
+| `server/services/` | Everything the server does, and its queries |
+| `server/storage/` | Where files are: `local`, `s3` |
+| `shared/` | What requests may hold, checked on both sides |
+| `web/` | The panel, in React |
+
+## License
+
+[MIT](LICENSE)
