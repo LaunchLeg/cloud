@@ -13,6 +13,8 @@
 	--color-line: rgb(255 255 255 / 8%);
 	--color-line-field: rgb(255 255 255 / 12%);
 	--color-tint: rgb(255 255 255 / 5%);
+	--color-sidebar: color-mix(in oklab, #0a0f1c 80%, #000);
+	--color-tint-active: rgb(255 255 255 / 7%);
 	--color-tint-hover: rgb(255 255 255 / 10%);
 	--color-accent: #2563eb;
 	--color-accent-hover: #1f54c9;

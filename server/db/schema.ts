@@ -55,6 +55,8 @@ export const invites = pgTable("invites", {
 	role: text({ enum: ["owner", "member"] }).notNull(),
 	// What the owner wrote to tell them apart
 	note: text(),
+	// For the account it makes; null is the server's default
+	quotaBytes: bigint("quota_bytes", { mode: "number" }),
 	createdAt: createdAt(),
 	expiresAt: at("expires_at").notNull(),
 });
@@ -91,6 +93,8 @@ export const loginLinks = pgTable("login_links", {
 export const passwords = pgTable("passwords", {
 	userId: userId().primaryKey(),
 	hash: text().notNull(),
+	// Chosen by the owner, to be replaced at the first sign-in
+	temporary: boolean().notNull().default(false),
 	changedAt: at("changed_at").notNull().defaultNow(),
 });
 
@@ -111,6 +115,14 @@ export const identities = pgTable(
 		uniqueIndex("identities_user").on(t.userId, t.provider),
 	],
 );
+
+/** The owner's own limits, in one row; null is the environment's. */
+export const settings = pgTable("settings", {
+	id: integer().primaryKey(),
+	quotaBytes: bigint("quota_bytes", { mode: "number" }),
+	maxBackupBytes: bigint("max_backup_bytes", { mode: "number" }),
+	keepBackups: integer("keep_backups"),
+});
 
 /** Passwords tried lately, by username and by address. */
 export const attempts = pgTable("attempts", {

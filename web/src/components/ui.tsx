@@ -1,4 +1,8 @@
-import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
+import {
+	RiArrowLeftSLine,
+	RiCheckLine,
+	RiFileCopyLine,
+} from "@remixicon/react";
 import {
 	type ButtonHTMLAttributes,
 	type InputHTMLAttributes,
@@ -8,6 +12,8 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { Link } from "wouter";
+import { bytes } from "../lib/format.ts";
 
 const VARIANTS = {
 	primary: "bg-accent text-white hover:bg-accent-hover",
@@ -15,6 +21,10 @@ const VARIANTS = {
 	danger: "bg-danger text-white hover:bg-danger-hover",
 	ghost: "text-fg-muted hover:bg-tint hover:text-fg",
 };
+
+/** For a link that looks like one. */
+export const buttonStyle = (variant: keyof typeof VARIANTS) =>
+	`inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-control px-3 py-1.5 font-medium transition-colors disabled:opacity-50 [&>svg]:size-4.5 ${VARIANTS[variant]}`;
 
 export const Button = ({
 	variant = "secondary",
@@ -25,7 +35,7 @@ export const Button = ({
 }) => (
 	<button
 		type="button"
-		className={`inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-control px-3 py-1.5 font-medium transition-colors disabled:opacity-50 [&>svg]:size-4.5 ${VARIANTS[variant]} ${className}`}
+		className={`${buttonStyle(variant)} ${className}`}
 		{...props}
 	/>
 );
@@ -36,10 +46,13 @@ const inputStyle =
 export const Field = ({
 	label,
 	hint,
+	trailing,
 	...props
 }: InputHTMLAttributes<HTMLInputElement> & {
 	label: string;
 	hint?: ReactNode;
+	/** A button beside it */
+	trailing?: ReactNode;
 }) => {
 	const id = useId();
 	return (
@@ -47,18 +60,64 @@ export const Field = ({
 			<label htmlFor={id} className="font-medium">
 				{label}
 			</label>
-			<input
-				id={id}
-				aria-describedby={hint ? `${id}-hint` : undefined}
-				className={inputStyle}
-				{...props}
-			/>
+			<div className="flex gap-2">
+				<input
+					id={id}
+					aria-describedby={hint ? `${id}-hint` : undefined}
+					className={inputStyle}
+					{...props}
+				/>
+				{trailing}
+			</div>
 			{hint && (
 				<p id={`${id}-hint`} className="text-fg-subtle">
 					{hint}
 				</p>
 			)}
 		</div>
+	);
+};
+
+/** One of a few, each with what it means. */
+export const Choice = ({
+	label,
+	value,
+	onChange,
+	options,
+}: {
+	label: string;
+	value: string;
+	onChange: (value: string) => void;
+	options: { value: string; title: string; text?: string }[];
+}) => {
+	const name = useId();
+	return (
+		<fieldset>
+			<legend className="mb-1.5 font-medium">{label}</legend>
+			<div className="grid gap-2 sm:grid-flow-col sm:auto-cols-fr">
+				{options.map((option) => (
+					<label
+						key={option.value}
+						className="flex cursor-pointer gap-3 rounded-control border border-line-field p-3 transition-colors hover:bg-tint has-checked:border-focus has-checked:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+					>
+						<input
+							type="radio"
+							name={name}
+							value={option.value}
+							checked={value === option.value}
+							onChange={() => onChange(option.value)}
+							className="mt-0.5 size-4 shrink-0 accent-accent outline-none"
+						/>
+						<span>
+							<span className="block font-medium">{option.title}</span>
+							{option.text && (
+								<span className="block text-fg-subtle">{option.text}</span>
+							)}
+						</span>
+					</label>
+				))}
+			</div>
+		</fieldset>
 	);
 };
 
@@ -128,7 +187,7 @@ export const LinkToCopy = ({ url, hint }: { url: string; hint: string }) => {
 	return (
 		<div className="flex flex-col gap-2 rounded-control border border-line-field bg-well p-3">
 			<div className="flex items-start gap-2">
-				<code className="min-w-0 flex-1 py-1.5 break-all text-highlight select-all">
+				<code className="min-w-0 flex-1 py-1.5 wrap-anywhere whitespace-pre-wrap text-highlight select-all">
 					{url}
 				</code>
 				<Button
@@ -198,5 +257,108 @@ export const Confirm = ({
 				</div>
 			</form>
 		</dialog>
+	);
+};
+
+/** The top of a page: its name, and what can be done with all of it. */
+export const PageTitle = ({
+	children,
+	actions,
+	back,
+}: {
+	children: string;
+	actions?: ReactNode;
+	/** The page this one is below */
+	back?: { to: string; label: string };
+}) => {
+	useEffect(() => {
+		document.title = `${children} - LaunchLeg Cloud`;
+	}, [children]);
+	return (
+		<div className="flex flex-col gap-1">
+			{back && (
+				<Link
+					to={back.to}
+					className="flex items-center gap-1 self-start text-fg-muted hover:text-fg"
+				>
+					<RiArrowLeftSLine className="-ml-1 size-4.5" />
+					{back.label}
+				</Link>
+			)}
+			<div className="flex min-h-9 flex-wrap items-center justify-between gap-3">
+				<h1 className="wrap-anywhere">{children}</h1>
+				{actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+			</div>
+		</div>
+	);
+};
+
+export const Badge = ({
+	children,
+	danger,
+}: {
+	children: ReactNode;
+	danger?: boolean;
+}) => (
+	<span
+		className={`rounded-control bg-tint px-2 py-0.5 text-xs font-medium ${danger ? "text-danger-fg" : "text-fg-muted"}`}
+	>
+		{children}
+	</span>
+);
+
+/** Numbers side by side. */
+export const Stats = ({ children }: { children: ReactNode }) => (
+	<dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">{children}</dl>
+);
+
+export const Stat = ({
+	label,
+	children,
+}: {
+	label: string;
+	children: ReactNode;
+}) => (
+	<div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
+		<dt className="text-fg-subtle">{label}</dt>
+		<dd className="text-lg font-medium tabular-nums">{children}</dd>
+	</div>
+);
+
+/** How much of the space is taken. */
+export const Usage = ({
+	label = "Used space",
+	used,
+	total,
+}: {
+	label?: string;
+	used: number;
+	total: number;
+}) => {
+	const share = Math.min(100, (used / total) * 100);
+	return (
+		<div className="flex flex-col gap-2">
+			<div className="flex flex-wrap justify-between gap-x-4 text-fg-muted">
+				<span>{label}</span>
+				<span className="tabular-nums">
+					{bytes(used)} of {bytes(total)}
+				</span>
+			</div>
+			{/* biome-ignore lint/a11y/useSemanticElements: browsers each draw a meter their own way */}
+			<div
+				role="meter"
+				aria-label={label}
+				aria-valuemin={0}
+				aria-valuemax={total}
+				aria-valuenow={Math.min(used, total)}
+				aria-valuetext={`${bytes(used)} of ${bytes(total)}`}
+				className="h-2 overflow-hidden rounded-full bg-tint-hover"
+			>
+				<div
+					className={`h-full ${share > 90 ? "bg-danger-hover" : "bg-focus"}`}
+					style={{ width: `${share}%` }}
+				/>
+			</div>
+		</div>
 	);
 };

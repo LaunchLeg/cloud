@@ -10,7 +10,7 @@ import {
 	tokenSchema,
 	usernameSchema,
 } from "../../shared/schemas.ts";
-import { type Context, inviteUrl, loginUrl } from "../context.ts";
+import type { Context } from "../context.ts";
 import { ApiError } from "../errors.ts";
 import {
 	allowDevice,
@@ -23,6 +23,7 @@ import {
 } from "../services/access.ts";
 import {
 	deleteBackup,
+	deleteGame,
 	listBackups,
 	lockBackup,
 	openBackup,
@@ -31,34 +32,30 @@ import {
 import {
 	checkPassword,
 	findIdentity,
+	joinWithInvite,
 	linkIdentity,
 	readMethods,
 	removePassword,
 	setPassword,
 	unlinkIdentity,
 } from "../services/methods.ts";
+import { readLimits } from "../services/settings.ts";
 import { SESSION_LIFE } from "../services/tokens.ts";
 import {
-	acceptInvite,
-	changeMember,
-	createInvite,
-	createLoginLink,
 	createSignInCode,
-	deleteInvite,
 	deleteMember,
-	listInvites,
-	listUsers,
 	profileOf,
 	redeemLoginLink,
 	redeemSignInCode,
 	renameUser,
 } from "../services/users.ts";
+import { admin } from "./admin.ts";
 import { sendBackup } from "./files.ts";
 import { trips } from "./oauth.ts";
-import { idParam, limitBody, valid } from "./validate.ts";
+import { appQuery, idParam, limitBody, valid } from "./validate.ts";
 
 type Session = NonNullable<Awaited<ReturnType<typeof readSession>>>;
-interface Env {
+export interface Env {
 	Variables: Omit<Session, "renewed">;
 }
 
@@ -77,10 +74,9 @@ const currentSchema = z.object({ current: z.string().max(200).optional() });
 const addressOf = (c: HonoContext) =>
 	c.req.header("X-Forwarded-For")?.split(",").at(-1)?.trim();
 
-const MB = 1024 * 1024;
-
 /** What the panel's pages use, with a browser's session. */
-export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
+export const panel = (context: Context) => {
+	const { db, storage, origin, limits, signIn } = context;
 	const secure = origin.startsWith("https:");
 	// The prefix makes browsers refuse one that another subdomain set
 	const cookie = secure ? "__Host-session" : "session";
@@ -103,74 +99,22 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 		const token = getCookie(c, cookie);
 		return token ? readSession(db, token) : undefined;
 	};
+	// Without passwords there is nothing to sign in with, nor a way to change it
+	const mustChoose = ({ temporary }: Env["Variables"]) =>
+		signIn.passwords && temporary === true;
+	const settled = createMiddleware<Env>(async (c, next) => {
+		if (mustChoose(c.var)) throw new ApiError(403, "password_temporary");
+		await next();
+	});
 	const session = createMiddleware<Env>(async (c, next) => {
 		const found = await currentSession(c);
 		if (!found) throw new ApiError(401, "unauthorized");
 		c.set("user", found.user);
 		c.set("session", found.session);
+		c.set("temporary", found.temporary);
 		if (found.renewed) remember(c, getCookie(c, cookie) as string);
 		await next();
 	});
-	const owner = createMiddleware<Env>(async (c, next) => {
-		if (c.var.user.role !== "owner") throw new ApiError(403, "owner_only");
-		await next();
-	});
-
-	const users = new Hono<Env>()
-		.use(owner)
-		.get("/", async (c) => c.json(await listUsers(db)))
-		.patch(
-			"/:id",
-			idParam,
-			valid(
-				"json",
-				z.object({
-					status: z.enum(["active", "suspended"]).optional(),
-					// Null: the server's default
-					quotaMb: z.int().positive().max(100_000_000).nullish(),
-				}),
-			),
-			async (c) => {
-				const { status, quotaMb } = c.req.valid("json");
-				if (status === undefined && quotaMb === undefined)
-					throw new ApiError(400, "invalid");
-				await changeMember(db, c.req.valid("param").id, {
-					status,
-					quotaBytes: quotaMb ? quotaMb * MB : quotaMb,
-				});
-				return c.body(null, 204);
-			},
-		)
-		.delete("/:id", idParam, async (c) => {
-			await deleteMember(db, storage, c.req.valid("param").id);
-			return c.body(null, 204);
-		})
-		.post("/:id/login-link", idParam, async (c) => {
-			const { id } = c.req.valid("param");
-			if (!(await listUsers(db)).some((user) => user.id === id))
-				throw new ApiError(404, "not_found");
-			return c.json({ url: loginUrl(origin, await createLoginLink(db, id)) });
-		});
-
-	const invites = new Hono<Env>()
-		.use(owner)
-		.get("/", async (c) => c.json(await listInvites(db)))
-		.post(
-			"/",
-			valid("json", z.object({ note: z.string().trim().max(80).optional() })),
-			async (c) =>
-				c.json({
-					url: inviteUrl(
-						origin,
-						await createInvite(db, { note: c.req.valid("json").note }),
-					),
-				}),
-		)
-		.delete("/:id", idParam, async (c) => {
-			await deleteInvite(db, c.req.valid("param").id);
-			return c.body(null, 204);
-		});
-
 	return (
 		new Hono<Env>()
 			.use(limitBody(64 * 1024))
@@ -253,20 +197,36 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 			)
 			.post(
 				"/invite",
-				valid("json", nameSchema.extend({ token: tokenSchema })),
+				valid(
+					"json",
+					nameSchema.extend({
+						token: tokenSchema,
+						password: newPasswordSchema.optional(),
+					}),
+				),
 				async (c) => {
-					const { token, ...name } = c.req.valid("json");
-					const user = await acceptInvite(db, token, name);
+					const { token, password, ...name } = c.req.valid("json");
+					if (password && !signIn.passwords)
+						throw new ApiError(400, "passwords_off");
+					const user = await joinWithInvite(db, token, name, password);
 					remember(c, await startSession(db, user.id));
 					return c.body(null, 204);
 				},
 			)
 			.use(session)
-			.post("/logout", async (c) => {
-				await endSession(db, c.var.session.id);
-				deleteCookie(c, cookie, options);
-				return c.body(null, 204);
-			})
+			.get("/me", async (c) =>
+				c.json({
+					...profileOf(c.var.user),
+					role: c.var.user.role,
+					// Nothing else answers until they chose their own
+					choosePassword: mustChoose(c.var),
+					storage: await storageOf(
+						db,
+						c.var.user,
+						await readLimits(db, limits),
+					),
+				}),
+			)
 			.get("/me/methods", async (c) =>
 				c.json(await readMethods(db, c.var.user.id, c.var.session)),
 			)
@@ -284,6 +244,12 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 					return c.body(null, 204);
 				},
 			)
+			.post("/logout", async (c) => {
+				await endSession(db, c.var.session.id);
+				deleteCookie(c, cookie, options);
+				return c.body(null, 204);
+			})
+			.use(settled)
 			.delete("/me/password", valid("json", currentSchema), async (c) => {
 				const { current } = c.req.valid("json");
 				await removePassword(
@@ -311,13 +277,6 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 				const code = await createSignInCode(db, user.id, session.deviceId);
 				return c.json({ code: `${code.slice(0, 5)}-${code.slice(5)}` });
 			})
-			.get("/me", async (c) =>
-				c.json({
-					...profileOf(c.var.user),
-					role: c.var.user.role,
-					storage: await storageOf(db, c.var.user, limits),
-				}),
-			)
 			.patch("/me", valid("json", nameSchema), async (c) =>
 				c.json(
 					profileOf(await renameUser(db, c.var.user.id, c.req.valid("json"))),
@@ -360,6 +319,10 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 			.get("/backups", async (c) =>
 				c.json(await listBackups(db, c.var.user.id)),
 			)
+			.delete("/backups", appQuery, async (c) => {
+				await deleteGame(db, storage, c.var.user.id, c.req.valid("query").app);
+				return c.body(null, 204);
+			})
 			.get("/backups/:id/content", idParam, async (c) =>
 				sendBackup(
 					await openBackup(db, storage, c.var.user.id, c.req.valid("param").id),
@@ -383,8 +346,7 @@ export const panel = ({ db, storage, origin, limits, signIn }: Context) => {
 				await deleteBackup(db, storage, c.var.user.id, c.req.valid("param").id);
 				return c.body(null, 204);
 			})
-			.route("/users", users)
-			.route("/invites", invites)
+			.route("/admin", admin(context))
 	);
 };
 

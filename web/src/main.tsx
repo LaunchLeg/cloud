@@ -9,9 +9,15 @@ import { Button, Waiting } from "./components/ui.tsx";
 import { RequestError } from "./lib/api.ts";
 import { loadMe, type Me, SessionContext } from "./lib/session.tsx";
 import { AccountPage } from "./pages/account.tsx";
+import { AddPersonPage } from "./pages/admin/add.tsx";
+import { OverviewPage } from "./pages/admin/overview.tsx";
+import { PeoplePage } from "./pages/admin/people.tsx";
+import { PersonPage } from "./pages/admin/person.tsx";
+import { SettingsPage } from "./pages/admin/settings.tsx";
+import { ChoosePasswordPage } from "./pages/choosePassword.tsx";
 import { ConnectPage } from "./pages/connect.tsx";
 import { DevicesPage } from "./pages/devices.tsx";
-import { PeoplePage } from "./pages/people.tsx";
+import { HomePage } from "./pages/home.tsx";
 import { SavesPage } from "./pages/saves.tsx";
 import { InvitePage, LoginPage, SignedOut } from "./pages/signIn.tsx";
 
@@ -19,16 +25,26 @@ const Pages = ({ me }: { me: Me | undefined }) => (
 	<Switch>
 		<Route path="/login" component={LoginPage} />
 		<Route path="/invite" component={InvitePage} />
+		{me?.choosePassword && <Route component={ChoosePasswordPage} />}
 		<Route path="/connect" component={ConnectPage} />
 		<Route>
 			{me ? (
 				<Shell>
 					<Switch>
-						<Route path="/" component={DevicesPage} />
+						<Route path="/" component={HomePage} />
+						<Route path="/devices" component={DevicesPage} />
 						<Route path="/saves" component={SavesPage} />
 						<Route path="/account" component={AccountPage} />
 						{me.role === "owner" && (
-							<Route path="/people" component={PeoplePage} />
+							<>
+								<Route path="/admin" component={OverviewPage} />
+								<Route path="/admin/people" component={PeoplePage} />
+								<Route path="/admin/people/new" component={AddPersonPage} />
+								<Route path="/admin/people/:id">
+									{({ id }) => <PersonPage key={id} id={id} />}
+								</Route>
+								<Route path="/admin/settings" component={SettingsPage} />
+							</>
 						)}
 						<Route>
 							<Redirect to="/" replace />

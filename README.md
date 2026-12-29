@@ -40,13 +40,27 @@ Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). At h
 
 ## People
 
-The owner invites others in the panel, under **People**. Each link makes one
-account.
+The owner adds others in the panel, under **People**, **Add someone**:
+
+- **Create their account:** you choose the username, their space and how they sign
+  in the first time, with a password you give them or a one-time link. A temporary
+  password has to be replaced at the first sign-in, before anything else works,
+  and stops working after 7 days if nobody used it.
+- **Send an invitation:** a link that makes one account, within 1, 7 or 30 days.
+  They choose their own username and password.
+
+Giving passwords needs `PASSWORDS=true` (see below). The owner can later rename
+someone, or reset a forgotten password, on that person's page.
 
 To add another computer, choose **Get a code** under **Devices** where you are
 signed in, and type it on the other one. It works once, for 5 minutes. Someone who
 isn't signed in anywhere opens the panel from their connected launcher, or gets a
 **Sign-in link** from the owner, under **People**.
+
+The panel has two sides. The first is everyone's own: saves, devices, account.
+**Manage the server** is the owner's: how full the server is, each person's space,
+launchers and saves, suspending and deleting accounts, and the server's limits.
+The owner can download and delete anybody's saves there.
 
 ### Passwords and other accounts
 
@@ -65,8 +79,8 @@ The redirect address to register is
 
 People then add a password or link an account in the panel, under **Account**. A
 linked account never makes a new account here: that still takes an invitation.
-Someone who forgot their password gets a sign-in link from the owner, and can set a
-new one within 10 minutes of using it.
+Someone who forgot their password gets a new one or a sign-in link from the owner.
+After using the link they can set a new password within 10 minutes.
 
 Your proxy has to send `X-Forwarded-For`, as Caddy and `tailscale serve` do, or wrong
 passwords are only counted by username. Behind two proxies, such as Cloudflare in
@@ -85,8 +99,11 @@ docker compose exec cloud node server/cli.ts login-link <username>
 
 ## Settings
 
-Set them in `.env`; [.env.example](.env.example) lists them all. A secret can come
-from a file instead: `S3_SECRET_ACCESS_KEY_FILE=/run/secrets/s3`.
+Set them in `.env`; [.env.example](.env.example) lists them all. The limits for
+saves (`QUOTA_MB`, `MAX_BACKUP_MB`, `KEEP_BACKUPS`) are defaults: the owner can
+change them in the panel, under **Manage the server**, and give each person
+their own space under **People**. A secret can come from a file instead:
+`S3_SECRET_ACCESS_KEY_FILE=/run/secrets/s3`.
 
 ### Files in S3
 
@@ -167,7 +184,7 @@ TEST_S3=1 S3_ENDPOINT=... S3_BUCKET=... yarn test test/storage.test.ts
 
 | Folder | What is in it |
 | --- | --- |
-| `server/routes/` | `v1`: what launchers use, with a device's token. `panel`: what the page uses, with a cookie |
+| `server/routes/` | `v1`: what launchers use, with a device's token. `panel`: what the page uses, with a cookie. `admin`: the owner's part of it |
 | `server/oauth.ts` | Signing in with accounts elsewhere: a provider is an entry here |
 | `server/services/` | Everything the server does, and its queries |
 | `server/storage/` | Where files are: `local`, `s3` |

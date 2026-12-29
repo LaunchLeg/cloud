@@ -15,6 +15,20 @@
       "when": 1798584503026,
       "tag": "0001_sign_in_methods",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798587101592,
+      "tag": "0002_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798587703356,
+      "tag": "0003_given_passwords",
+      "breakpoints": true
     }
   ]
 }

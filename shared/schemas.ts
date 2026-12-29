@@ -49,6 +49,15 @@ export const tokenSchema = z.string().min(20).max(200);
 /** Length is what makes one hard to guess, so nothing else is asked for. */
 export const newPasswordSchema = z.string().min(10, "password_short").max(200);
 
+/** One the owner gives someone. */
+export const givenPasswordSchema = z.object({
+	password: newPasswordSchema,
+	temporary: z.boolean(),
+});
+
+/** How long an invitation may wait. */
+export const INVITE_DAYS = [1, 7, 30] as const;
+
 /** A code typed by hand; letters that look like digits are read as them. */
 export const signInCodeSchema = z
 	.string()
@@ -61,6 +70,19 @@ export const signInCodeSchema = z
 			.replace(/[IL]/g, "1"),
 	)
 	.pipe(z.string().regex(/^[0-9A-HJKMNP-TV-Z]{10}$/, "code_invalid"));
+
+export const quotaMbSchema = z.int().positive().max(100_000_000);
+
+/** S3 takes at most 5 GB at once */
+export const MAX_BACKUP_MB = 5000;
+
+/** The server's limits for backups; null is its default. */
+export const limitsSchema = z.object({
+	quotaMb: quotaMbSchema.nullable(),
+	maxBackupMb: z.int().positive().max(MAX_BACKUP_MB).nullable(),
+	keep: z.int().positive().max(1000).nullable(),
+});
+export type LimitChange = z.infer<typeof limitsSchema>;
 
 /** What a launcher may do. A new feature is a new scope, asked for anew. */
 export const SCOPES = ["profile", "data", "saves"] as const;

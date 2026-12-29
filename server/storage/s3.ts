@@ -33,6 +33,7 @@ export const s3Storage = (config: S3Config): Storage => {
 	};
 
 	return {
+		kind: "s3",
 		async put(key, body, expected) {
 			const command = new PutObjectCommand({
 				Bucket,

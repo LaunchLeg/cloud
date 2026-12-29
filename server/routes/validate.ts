@@ -27,6 +27,11 @@ export const valid = <
 
 export const idParam = valid("param", z.object({ id: z.uuid() }));
 
+export const appQuery = valid(
+	"query",
+	z.object({ app: z.string().min(1).max(200) }),
+);
+
 export const limitBody = (maxSize: number) =>
 	bodyLimit({
 		maxSize,

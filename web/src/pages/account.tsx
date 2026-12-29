@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { NameFields } from "../components/nameFields.tsx";
 import { SignInMethods } from "../components/signInMethods.tsx";
-import { Button, Card, Confirm, Field, Problem } from "../components/ui.tsx";
+import {
+	Button,
+	Card,
+	Confirm,
+	Field,
+	PageTitle,
+	Problem,
+} from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useMe } from "../lib/session.tsx";
 
@@ -13,11 +20,31 @@ export const AccountPage = () => {
 	});
 	const [saved, setSaved] = useState(false);
 	const saving = useAction();
+	const leaving = useAction();
 	const [asking, setAsking] = useState(false);
 	const [typed, setTyped] = useState("");
 	const deleting = useAction();
 	return (
 		<>
+			<PageTitle
+				actions={
+					<Button
+						className="lg:hidden"
+						disabled={leaving.busy}
+						onClick={() =>
+							leaving.run(async () => {
+								await read(api.logout.$post());
+								await refresh();
+							})
+						}
+					>
+						Sign out
+					</Button>
+				}
+			>
+				Account
+			</PageTitle>
+			<Problem>{leaving.error}</Problem>
 			<Card title="Profile">
 				<form
 					className="flex flex-col gap-4"

@@ -30,6 +30,9 @@ export interface Storage {
 	/** Fine when there is none. */
 	delete(key: string): Promise<void>;
 	list(prefix: string): AsyncIterable<StoredFile>;
+	readonly kind: Config["STORAGE"];
+	/** Of the disk it is on, where there is one */
+	space?(): Promise<{ freeBytes: number; totalBytes: number }>;
 }
 
 export class WrongFile extends Error {}

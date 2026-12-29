@@ -6,6 +6,7 @@ import {
 	connectCodes,
 	devices,
 	loginLinks,
+	passwords,
 	sessions,
 	users,
 } from "../db/schema.ts";
@@ -44,9 +45,15 @@ export const startSession = async (
 /** Whose session it is. `renewed`: it goes on for longer, and so may its cookie. */
 export const readSession = async (db: Db, token: string) => {
 	const [found] = await db
-		.select({ session: sessions, user: users })
+		.select({
+			session: sessions,
+			user: users,
+			// Null: no password
+			temporary: passwords.temporary,
+		})
 		.from(sessions)
 		.innerJoin(users, eq(users.id, sessions.userId))
+		.leftJoin(passwords, eq(passwords.userId, users.id))
 		.where(
 			and(
 				eq(sessions.tokenHash, hashToken(token)),
@@ -157,23 +164,21 @@ export const deleteDevice = async (
 		.where(and(eq(devices.id, id), eq(devices.userId, user.id)));
 };
 
-/** Every launcher and every browser but `keepSession`, and links and codes not used yet. */
-export const disconnectAll = (db: Db, userId: string, keepSession: string) =>
+/** Every launcher and every browser but `keepSession`, if there is one, and links and codes not used yet. */
+export const disconnectAll = (db: Db, userId: string, keepSession?: string) =>
 	db.transaction(async (tx) => {
-		// Not to go with the launcher that opened it
-		await tx
-			.update(sessions)
-			.set({ deviceId: null })
-			.where(and(eq(sessions.id, keepSession), eq(sessions.userId, userId)));
-		const [kept] = await tx
-			.select()
-			.from(sessions)
-			.where(eq(sessions.id, keepSession));
+		const [kept] = keepSession
+			? await tx
+					.select()
+					.from(sessions)
+					.where(and(eq(sessions.id, keepSession), eq(sessions.userId, userId)))
+			: [];
 		await tx.delete(connectCodes).where(eq(connectCodes.userId, userId));
 		await tx.delete(loginLinks).where(eq(loginLinks.userId, userId));
 		await tx.delete(devices).where(eq(devices.userId, userId));
 		await tx.delete(sessions).where(eq(sessions.userId, userId));
-		if (kept) await tx.insert(sessions).values(kept);
+		// Not to go with the launcher that opened it
+		if (kept) await tx.insert(sessions).values({ ...kept, deviceId: null });
 	});
 
 export const forgetExpired = async (db: Db) => {

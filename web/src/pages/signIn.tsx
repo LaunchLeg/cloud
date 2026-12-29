@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Redirect, useLocation } from "wouter";
 import { type Name, NameFields } from "../components/nameFields.tsx";
+import { NewPasswordField } from "../components/passwordFields.tsx";
 import { loadOffered, ProviderIcon } from "../components/providers.tsx";
 import { Centered } from "../components/shell.tsx";
 import { Button, Field, Problem, Waiting } from "../components/ui.tsx";
@@ -209,6 +210,8 @@ export const InvitePage = () => {
 	const [, navigate] = useLocation();
 	const { busy, error, run } = useAction();
 	const [name, setName] = useState<Name>({ username: "", displayName: "" });
+	const [password, setPassword] = useState("");
+	const { data: offered } = useLoaded(loadOffered);
 	if (!token) return <NoLink />;
 	return (
 		<Centered title="Create your account">
@@ -217,14 +220,33 @@ export const InvitePage = () => {
 				onSubmit={(event) => {
 					event.preventDefault();
 					run(async () => {
-						await read(api.invite.$post({ json: { token, ...name } }));
+						await read(
+							api.invite.$post({
+								json: { token, ...name, password: password || undefined },
+							}),
+						);
 						await refresh();
-						// Where they add a way to sign in next time
-						navigate("/account", { replace: true });
+						// Without a password: where they add a way to sign in next time
+						navigate(password ? "/" : "/account", { replace: true });
 					});
 				}}
 			>
 				<NameFields name={name} onChange={setName} />
+				{offered?.passwords && (
+					<NewPasswordField
+						label={
+							offered.providers.length ? "Password (optional)" : "Password"
+						}
+						hint={
+							offered.providers.length
+								? "At least 10 characters. Or link another account in the next step."
+								: undefined
+						}
+						value={password}
+						onChange={(event) => setPassword(event.target.value)}
+						required={!offered.providers.length}
+					/>
+				)}
 				<Problem>{error}</Problem>
 				<Button type="submit" variant="primary" disabled={busy}>
 					Create account

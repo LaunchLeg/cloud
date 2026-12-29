@@ -11,7 +11,15 @@ import { ApiError } from "../errors.ts";
 import type { Identity } from "../oauth.ts";
 import { limited } from "./attempts.ts";
 import { hashPassword, isPassword } from "./passwords.ts";
-import { findUser, isTaken, type User } from "./users.ts";
+import { DAY } from "./tokens.ts";
+import {
+	acceptInvite,
+	addMember,
+	findUser,
+	isTaken,
+	type NewMember,
+	type User,
+} from "./users.ts";
 
 /* The ways someone signs in by themselves: a password, accounts elsewhere. */
 
@@ -23,13 +31,16 @@ export interface Offered {
 	providers: readonly { id: string }[];
 }
 
-const hashOf = async (db: Db, userId: string) => {
+const passwordOf = async (db: Db, userId: string) => {
 	const [found] = await db
-		.select({ hash: passwords.hash })
+		.select()
 		.from(passwords)
 		.where(eq(passwords.userId, userId));
-	return found?.hash;
+	return found;
 };
+
+/** A temporary password that nobody used stops working. */
+const TEMPORARY_LIFE = 7 * DAY;
 
 /** Whose username and password these are. */
 export const checkPassword = async (
@@ -39,13 +50,33 @@ export const checkPassword = async (
 	address?: string,
 ): Promise<User> => {
 	const user = await findUser(db, username);
+	const kept = user && (await passwordOf(db, user.id));
 	const right = await limited(
 		db,
 		{ username: user?.username ?? username, address },
-		async () => isPassword(password, user && (await hashOf(db, user.id))),
+		() => isPassword(password, kept?.hash),
 	);
 	if (!user || !right) throw new ApiError(401, "password_wrong");
+	if (kept?.temporary && kept.changedAt.getTime() < Date.now() - TEMPORARY_LIFE)
+		throw new ApiError(403, "password_expired");
 	return user;
+};
+
+export const listMethods = async (db: Db, userId: string) => {
+	const password = await passwordOf(db, userId);
+	return {
+		password: password !== undefined,
+		temporary: password?.temporary ?? false,
+		identities: await db
+			.select({
+				provider: identities.provider,
+				name: identities.name,
+				createdAt: identities.createdAt,
+			})
+			.from(identities)
+			.where(eq(identities.userId, userId))
+			.orderBy(asc(identities.createdAt)),
+	};
 };
 
 const FRESH = 10 * 60_000;
@@ -58,20 +89,11 @@ const isFresh = ({ deviceId, createdAt }: Session) =>
 	!deviceId && createdAt.getTime() > Date.now() - FRESH;
 
 export const readMethods = async (db: Db, userId: string, session: Session) => {
-	const hasPassword = (await hashOf(db, userId)) !== undefined;
+	const methods = await listMethods(db, userId);
 	return {
-		password: hasPassword,
+		...methods,
 		/** Whether a change of the password needs the current one */
-		askCurrent: hasPassword && !isFresh(session),
-		identities: await db
-			.select({
-				provider: identities.provider,
-				name: identities.name,
-				createdAt: identities.createdAt,
-			})
-			.from(identities)
-			.where(eq(identities.userId, userId))
-			.orderBy(asc(identities.createdAt)),
+		askCurrent: methods.password && !isFresh(session),
 	};
 };
 
@@ -94,19 +116,83 @@ const confirm = async (db: Db, { user, session, current, address }: Change) => {
 	});
 };
 
+const keepPassword = async (
+	db: Db,
+	userId: string,
+	hash: string,
+	temporary = false,
+) => {
+	const values = { hash, temporary, changedAt: new Date() };
+	await db
+		.insert(passwords)
+		.values({ userId, ...values })
+		.onConflictDoUpdate({ target: passwords.userId, set: values });
+};
+
+export interface GivenPassword {
+	password: string;
+	/** They have to choose their own when they sign in with it */
+	temporary: boolean;
+}
+
+/** The owner gives a member a password; browsers that knew the old one are out. */
+export const givePassword = async (
+	db: Db,
+	userId: string,
+	{ password, temporary }: GivenPassword,
+) => {
+	const hash = await hashPassword(password);
+	await db.transaction(async (tx) => {
+		const [member] = await tx
+			.select({ id: users.id })
+			.from(users)
+			.where(and(eq(users.id, userId), eq(users.role, "member")))
+			.for("update");
+		if (!member) throw new ApiError(404, "not_found");
+		await keepPassword(tx, userId, hash, temporary);
+		await tx.delete(sessions).where(eq(sessions.userId, userId));
+	});
+};
+
+/** An account the owner makes for someone, whole or not at all. */
+export const createMember = async (
+	db: Db,
+	values: NewMember,
+	given?: GivenPassword,
+) => {
+	const hash = given && (await hashPassword(given.password));
+	return db.transaction(async (tx) => {
+		const user = await addMember(tx, values);
+		if (hash) await keepPassword(tx, user.id, hash, given.temporary);
+		return user;
+	});
+};
+
+/** Uses an invitation, with a password if they chose one. */
+export const joinWithInvite = async (
+	db: Db,
+	token: string,
+	name: Pick<NewMember, "username" | "displayName">,
+	password?: string,
+) => {
+	const hash = password && (await hashPassword(password));
+	return db.transaction(async (tx) => {
+		const user = await acceptInvite(tx, token, name);
+		if (hash) await keepPassword(tx, user.id, hash);
+		return user;
+	});
+};
+
 /** Other browsers are signed out: someone else may know the old one. */
 export const setPassword = async (db: Db, change: Change, password: string) => {
 	await confirm(db, change);
 	const { user, session } = change;
+	const old = await passwordOf(db, user.id);
+	if (old?.temporary && (await isPassword(password, old.hash)))
+		throw new ApiError(400, "password_same");
 	const hash = await hashPassword(password);
 	await db.transaction(async (tx) => {
-		await tx
-			.insert(passwords)
-			.values({ userId: user.id, hash })
-			.onConflictDoUpdate({
-				target: passwords.userId,
-				set: { hash, changedAt: new Date() },
-			});
+		await keepPassword(tx, user.id, hash);
 		await tx.delete(loginLinks).where(eq(loginLinks.userId, user.id));
 		await tx
 			.delete(sessions)

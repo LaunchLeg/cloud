@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, open, opendir, rename, rm, stat } from "node:fs/promises";
+import {
+	mkdir,
+	open,
+	opendir,
+	rename,
+	rm,
+	stat,
+	statfs,
+} from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { MissingFile, type Storage, verify } from "./index.ts";
@@ -21,6 +29,11 @@ export const localStorage = async (dir: string): Promise<Storage> => {
 	};
 
 	return {
+		kind: "local",
+		async space() {
+			const { bavail, blocks, bsize } = await statfs(files);
+			return { freeBytes: bavail * bsize, totalBytes: blocks * bsize };
+		},
 		async put(key, body, expected) {
 			const path = pathOf(key);
 			const temp = join(unfinished, randomUUID());

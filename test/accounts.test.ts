@@ -172,23 +172,23 @@ test("only the owner manages people", async () => {
 	const page = await server.signUp("curious");
 	const id = await idOf("boss");
 	for (const [method, path] of [
-		["GET", "/users"],
-		["DELETE", `/users/${id}`],
-		["POST", `/users/${id}/login-link`],
-		["GET", "/invites"],
+		["GET", "/admin/users"],
+		["DELETE", `/admin/users/${id}`],
+		["POST", `/admin/users/${id}/login-link`],
+		["GET", "/admin/invites"],
 	] as const)
 		expect(await errorOf(await page(method, path))).toEqual([
 			403,
 			"owner_only",
 		]);
-	expect((await page("POST", "/invites", {})).status).toBe(403);
+	expect((await page("POST", "/admin/invites", {})).status).toBe(403);
 });
 
 test("someone suspended is out everywhere until let back in", async () => {
 	const page = await server.signUp("paused");
 	const launcher = await server.connect(page);
 	const id = await idOf("paused");
-	await boss("PATCH", `/users/${id}`, { status: "suspended" });
+	await boss("PATCH", `/admin/users/${id}`, { status: "suspended" });
 	expect((await page("GET", "/me")).status).toBe(401);
 	expect((await launcher("GET", "/me")).status).toBe(401);
 	const token = await createLoginLink(server.db, id);
@@ -196,16 +196,16 @@ test("someone suspended is out everywhere until let back in", async () => {
 		403,
 		"suspended",
 	]);
-	await boss("PATCH", `/users/${id}`, { status: "active" });
+	await boss("PATCH", `/admin/users/${id}`, { status: "active" });
 	expect((await launcher("GET", "/me")).status).toBe(200);
 });
 
 test("the owner's account can't be suspended or deleted", async () => {
 	const id = await idOf("boss");
 	expect(
-		(await boss("PATCH", `/users/${id}`, { status: "suspended" })).status,
+		(await boss("PATCH", `/admin/users/${id}`, { status: "suspended" })).status,
 	).toBe(404);
-	expect((await boss("DELETE", `/users/${id}`)).status).toBe(404);
+	expect((await boss("DELETE", `/admin/users/${id}`)).status).toBe(404);
 	expect(
 		await errorOf(await boss("DELETE", "/me", { username: "boss" })),
 	).toEqual([403, "owner_stays"]);

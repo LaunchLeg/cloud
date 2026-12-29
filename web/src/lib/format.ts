@@ -14,3 +14,18 @@ export const date = (at: string | number) =>
 		dateStyle: "medium",
 		timeStyle: "short",
 	});
+
+export const plural = (count: number, one: string) =>
+	`${count} ${one}${count === 1 ? "" : "s"}`;
+
+const MB = 1024 * 1024;
+
+/** For a field: empty when there is no limit of its own. */
+export const inMb = (size: number | null) =>
+	size === null ? "" : String(Math.round(size / MB));
+export const inGb = (size: number | null) =>
+	size === null ? "" : String(Math.round((size / MB / 1024) * 100) / 100);
+
+/** What a field in GB says, in MB; null when it is empty. */
+export const mbOf = (gb: string) =>
+	gb ? Math.max(1, Math.round(Number(gb) * 1024)) : null;

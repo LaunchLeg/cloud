@@ -262,7 +262,9 @@ test("someone suspended can't sign in either way", async () => {
 	oidc.as = { sub: "frank", preferred_username: "frank" };
 	const frank = await withPassword("frank");
 	await link(frank);
-	await boss("PATCH", `/users/${await idOf("frank")}`, { status: "suspended" });
+	await boss("PATCH", `/admin/users/${await idOf("frank")}`, {
+		status: "suspended",
+	});
 	expect(await errorOf(await signIn("frank"))).toEqual([403, "suspended"]);
 	expect((await enter(server.browser())).at).toContain("problem=suspended");
 });

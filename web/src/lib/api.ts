@@ -10,6 +10,11 @@ const MESSAGES: Record<string, string> = {
 	password_wrong: "The username or the password is wrong.",
 	password_short: "Use at least 10 characters.",
 	password_needed: "Enter your current password.",
+	password_same: "Choose another one than the temporary password.",
+	password_expired:
+		"This temporary password is too old. Ask the server's owner for a new one.",
+	password_temporary: "Choose your own password first. Reload the page.",
+	passwords_off: "Passwords are turned off on this server.",
 	current_wrong: "The current password is wrong.",
 	too_many_attempts:
 		"Too many wrong passwords. Wait 15 minutes, or sign in another way.",

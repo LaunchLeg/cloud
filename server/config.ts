@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
+import { MAX_BACKUP_MB } from "../shared/schemas.ts";
 
 const MB = 1024 * 1024;
 
@@ -35,10 +36,9 @@ const settings = z.object({
 		.transform((dir) => resolve(dir)),
 	PORT: z.coerce.number().int().min(1).max(65535).default(8080),
 	QUOTA_MB: megabytes(5120),
-	// S3 takes at most 5 GB at once
 	MAX_BACKUP_MB: megabytes(1024).refine(
-		(bytes) => bytes <= 5000 * MB,
-		"must be 5000 at most",
+		(bytes) => bytes <= MAX_BACKUP_MB * MB,
+		`must be ${MAX_BACKUP_MB} at most`,
 	),
 	KEEP_BACKUPS: z.coerce.number().int().positive().default(10),
 	// Only by invitation for now

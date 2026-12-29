@@ -201,6 +201,29 @@ export const deleteBackup = async (
 	id: string,
 ) => removeFile(db, storage, await find(db, userId, id));
 
+/** All of a game's, the locked ones too. */
+export const deleteGame = async (
+	db: Db,
+	storage: Storage,
+	userId: string,
+	appId: string,
+) => {
+	for (const backup of await listBackups(db, userId, appId))
+		await removeFile(db, storage, backup);
+};
+
+/** Everyone's. */
+export const countBackups = async (db: Db) => {
+	const [row] = await db
+		.select({
+			count: sql<number>`count(*)`.mapWith(Number),
+			bytes: sql<number>`coalesce(sum(${backups.size}), 0)`.mapWith(Number),
+		})
+		.from(backups)
+		.where(eq(backups.state, "ready"));
+	return row ?? { count: 0, bytes: 0 };
+};
+
 /** A locked one is never deleted to make room for a newer one. */
 export const lockBackup = async (
 	db: Db,

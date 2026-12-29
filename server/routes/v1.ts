@@ -18,6 +18,7 @@ import {
 	storageOf,
 } from "../services/backups.ts";
 import { readDocument, saveDocument } from "../services/documents.ts";
+import { readLimits } from "../services/settings.ts";
 import { PANEL_LINK_LIFE } from "../services/tokens.ts";
 import { createLoginLink, profileOf } from "../services/users.ts";
 import { readBody, sendBackup } from "./files.ts";
@@ -78,7 +79,7 @@ export const v1 = ({ db, storage, origin, limits }: Context) => {
 		.get("/me", scope("profile"), async (c) =>
 			c.json({
 				...profileOf(c.var.user),
-				storage: await storageOf(db, c.var.user, limits),
+				storage: await storageOf(db, c.var.user, await readLimits(db, limits)),
 			}),
 		)
 		.post("/panel-link", scope("profile"), async (c) => {
@@ -126,7 +127,12 @@ export const v1 = ({ db, storage, origin, limits }: Context) => {
 			valid("json", backupSchema),
 			async (c) =>
 				c.json(
-					await announceBackup(db, c.var.device, c.req.valid("json"), limits),
+					await announceBackup(
+						db,
+						c.var.device,
+						c.req.valid("json"),
+						await readLimits(db, limits),
+					),
 				),
 		)
 		.put("/backups/:id/content", scope("saves"), idParam, async (c) => {
@@ -136,7 +142,7 @@ export const v1 = ({ db, storage, origin, limits }: Context) => {
 				c.var.user.id,
 				c.req.valid("param").id,
 				readBody(c.req.raw),
-				limits.keep,
+				(await readLimits(db, limits)).keep,
 			);
 			return c.body(null, 204);
 		})
