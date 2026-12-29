@@ -1,0 +1,55 @@
+{
+	"name": "launchleg-cloud",
+	"private": true,
+	"version": "0.1.0",
+	"description": "Self-hosted cloud saves and settings sync for LaunchLeg",
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"dev": "node --watch server/dev.ts",
+		"dev:web": "vite",
+		"build": "vite build",
+		"start": "node server/main.ts",
+		"cli": "node server/cli.ts",
+		"db:generate": "drizzle-kit generate",
+		"db:check": "node scripts/db-check.ts",
+		"typecheck": "tsc && tsc -p web",
+		"lint": "biome check .",
+		"format": "biome check --write .",
+		"test": "vitest run",
+		"verify": "yarn typecheck && yarn lint && yarn db:check && yarn test && yarn build"
+	},
+	"engines": {
+		"node": ">=22.18"
+	},
+	"packageManager": "yarn@1.22.22",
+	"dependencies": {
+		"@aws-sdk/client-s3": "^3.1198.0",
+		"@hono/node-server": "^2.2.0",
+		"@hono/zod-validator": "^0.9.3",
+		"drizzle-orm": "^0.45.4",
+		"hono": "^5.0.6",
+		"pg": "^8.23.1",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.14",
+		"@electric-sql/pglite": "^0.6.4",
+		"@fontsource/roboto": "^6.0.1",
+		"@remixicon/react": "^4.9.0",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "24",
+		"@types/pg": "^8.23.1",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.4.0",
+		"drizzle-kit": "^0.31.11",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwindcss": "^4.3.5",
+		"typescript": "~7.1.2",
+		"vite": "^8.4.6",
+		"vitest": "^5.1.2",
+		"wouter": "^3.13.0"
+	}
+}
