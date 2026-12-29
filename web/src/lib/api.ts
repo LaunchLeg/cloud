@@ -1,0 +1,81 @@
+import { hc } from "hono/client";
+import { useCallback, useEffect, useState } from "react";
+import type { PanelApi } from "../../../server/routes/panel.ts";
+
+export const api = hc<PanelApi>("/api/panel");
+
+const MESSAGES: Record<string, string> = {
+	link_expired: "This link was used already or is too old. Ask for a new one.",
+	username_taken: "Someone here has this username already.",
+	username_reserved: "This username can't be used.",
+	username_invalid: "Use 3 to 20 letters a-z, digits, hyphens or underscores.",
+	username_mismatch: "That isn't your username.",
+	suspended: "This account is suspended. Ask the server's owner.",
+	unauthorized: "You are signed out. Open your sign-in link again.",
+	not_found: "It isn't there any more. Reload the page.",
+	wrong_origin:
+		"This isn't the server's own address (PUBLIC_URL). Open the panel there.",
+	invalid: "The server didn't accept that.",
+};
+
+export class RequestError extends Error {
+	readonly status: number;
+
+	constructor(status: number, code: string) {
+		super(MESSAGES[code] ?? "Something went wrong on the server. Try again.");
+		this.status = status;
+	}
+}
+
+interface Answer<T> {
+	ok: boolean;
+	status: number;
+	json(): Promise<T>;
+}
+
+/** The answer's data; rejects with a message to show. */
+export const read = async <T>(asked: Promise<Answer<T>>): Promise<T> => {
+	const response = await asked.catch(() => {
+		throw new Error("The server can't be reached. Check your connection.");
+	});
+	if (response.ok)
+		return response.status === 204 ? (undefined as T) : response.json();
+	const body = (await response.json().catch(() => ({}))) as { error?: string };
+	throw new RequestError(response.status, body.error ?? "");
+};
+
+/** Loads something for a page. `load` has to be the same function every time. */
+export const useLoaded = <T>(load: () => Promise<T>) => {
+	const [data, setData] = useState<T>();
+	const [error, setError] = useState<unknown>();
+	const reload = useCallback(async () => {
+		try {
+			setData(await load());
+			setError(undefined);
+		} catch (err) {
+			setError(err);
+		}
+	}, [load]);
+	useEffect(() => {
+		void reload();
+	}, [reload]);
+	return { data, error, reload };
+};
+
+/** Runs what a button does: busy meanwhile, and the error after. */
+export const useAction = () => {
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string>();
+	const run = async (work: () => Promise<unknown>) => {
+		setBusy(true);
+		setError(undefined);
+		try {
+			await work();
+		} catch (err) {
+			setError((err as Error).message);
+		} finally {
+			setBusy(false);
+		}
+	};
+	return { busy, error, run };
+};

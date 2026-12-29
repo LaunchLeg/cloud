@@ -1,0 +1,85 @@
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "./app.css";
+import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Redirect, Route, Switch } from "wouter";
+import { Centered, Shell } from "./components/shell.tsx";
+import { Button, Waiting } from "./components/ui.tsx";
+import { RequestError } from "./lib/api.ts";
+import { loadMe, type Me, SessionContext } from "./lib/session.tsx";
+import { AccountPage } from "./pages/account.tsx";
+import { ConnectPage } from "./pages/connect.tsx";
+import { DevicesPage } from "./pages/devices.tsx";
+import { PeoplePage } from "./pages/people.tsx";
+import { SavesPage } from "./pages/saves.tsx";
+import { InvitePage, LoginPage, SignedOut } from "./pages/signIn.tsx";
+
+const Pages = ({ me }: { me: Me | undefined }) => (
+	<Switch>
+		<Route path="/login" component={LoginPage} />
+		<Route path="/invite" component={InvitePage} />
+		<Route path="/connect" component={ConnectPage} />
+		<Route>
+			{me ? (
+				<Shell>
+					<Switch>
+						<Route path="/" component={DevicesPage} />
+						<Route path="/saves" component={SavesPage} />
+						<Route path="/account" component={AccountPage} />
+						{me.role === "owner" && (
+							<Route path="/people" component={PeoplePage} />
+						)}
+						<Route>
+							<Redirect to="/" replace />
+						</Route>
+					</Switch>
+				</Shell>
+			) : (
+				<SignedOut />
+			)}
+		</Route>
+	</Switch>
+);
+
+const App = () => {
+	const [me, setMe] = useState<Me>();
+	const [ready, setReady] = useState(false);
+	const [error, setError] = useState<unknown>();
+	const refresh = useCallback(async () => {
+		try {
+			setMe(await loadMe());
+			setError(undefined);
+		} catch (err) {
+			if (err instanceof RequestError && err.status === 401) setMe(undefined);
+			else setError(err);
+		}
+		setReady(true);
+	}, []);
+	useEffect(() => {
+		void refresh();
+	}, [refresh]);
+	const session = useMemo(() => ({ me, refresh }), [me, refresh]);
+
+	if (!ready) return null;
+	if (error && !me)
+		return (
+			<Centered title="The panel can't be shown">
+				<Waiting error={error} />
+				<Button onClick={refresh}>Try again</Button>
+			</Centered>
+		);
+	return (
+		<SessionContext value={session}>
+			<Pages me={me} />
+		</SessionContext>
+	);
+};
+
+const root = document.getElementById("root");
+if (root)
+	createRoot(root).render(
+		<StrictMode>
+			<App />
+		</StrictMode>,
+	);

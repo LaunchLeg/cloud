@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+/* The launcher's colours (its src/app.css) */
+@theme static {
+	--font-sans: "Roboto", sans-serif;
+	--color-canvas: #0a0f1c;
+	--color-surface: #131b2d;
+	--color-raised: #1b2539;
+	--color-well: #0d1322;
+	--color-fg: #eef1f8;
+	--color-fg-muted: #b0bad0;
+	--color-fg-subtle: #8f9bb6;
+	--color-line: rgb(255 255 255 / 8%);
+	--color-line-field: rgb(255 255 255 / 12%);
+	--color-tint: rgb(255 255 255 / 5%);
+	--color-tint-hover: rgb(255 255 255 / 10%);
+	--color-accent: #2563eb;
+	--color-accent-hover: #1f54c9;
+	--color-focus: #4689f7;
+	--color-highlight: #a9c8ff;
+	--color-danger: #b3434d;
+	--color-danger-hover: #c95962;
+	--color-danger-fg: oklch(80.8% 0.114 19.571);
+	--radius-card: 0.75rem;
+	--radius-control: 0.5rem;
+}
+
+@layer base {
+	body {
+		@apply min-h-dvh bg-canvas text-sm text-fg antialiased;
+	}
+	h1 {
+		@apply text-xl font-medium;
+	}
+	h2 {
+		@apply text-base font-medium;
+	}
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-focus;
+	}
+	button:not(:disabled) {
+		@apply cursor-pointer;
+	}
+}
