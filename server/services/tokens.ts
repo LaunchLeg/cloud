@@ -1,11 +1,19 @@
 import { createHash, randomBytes } from "node:crypto";
 
 /*
- * Links, sessions, launchers and codes are all 256 random bits, and only
- * their SHA-256 is kept: the database lets nobody in.
+ * Links, sessions, launchers and their codes are all 256 random bits, and only
+ * their SHA-256 is kept: the database lets nobody in. Only the code someone
+ * types to sign in is shorter.
  */
 
 export const newToken = () => randomBytes(32).toString("base64url");
+
+// No I, L, O or U: they are mistaken for others
+const LETTERS = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/** 50 random bits: too many to guess in the minutes a code lasts. */
+export const newSignInCode = () =>
+	Array.from(randomBytes(10), (byte) => LETTERS[byte % 32]).join("");
 
 export const hashToken = (token: string) =>
 	createHash("sha256").update(token).digest("hex");

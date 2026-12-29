@@ -4,7 +4,14 @@ import { backups, invites, loginLinks, users } from "../db/schema.ts";
 import { ApiError } from "../errors.ts";
 import type { Storage } from "../storage/index.ts";
 import { fileKey } from "./backups.ts";
-import { after, hashToken, LINK_LIFE, newToken } from "./tokens.ts";
+import {
+	after,
+	CODE_LIFE,
+	hashToken,
+	LINK_LIFE,
+	newSignInCode,
+	newToken,
+} from "./tokens.ts";
 
 export type User = typeof users.$inferSelect;
 
@@ -100,9 +107,12 @@ export const ownerInvite = async (db: Db) => {
 export const createLoginLink = async (
 	db: Db,
 	userId: string,
-	{ life = LINK_LIFE, deviceId }: { life?: number; deviceId?: string } = {},
+	{
+		life = LINK_LIFE,
+		deviceId,
+		token = newToken(),
+	}: { life?: number; deviceId?: string | null; token?: string } = {},
 ) => {
-	const token = newToken();
 	await db.insert(loginLinks).values({
 		tokenHash: hashToken(token),
 		userId,
@@ -112,7 +122,19 @@ export const createLoginLink = async (
 	return token;
 };
 
-export const redeemLoginLink = async (db: Db, token: string) => {
+/** For another computer of theirs: a sign-in link short enough to type. */
+export const createSignInCode = (
+	db: Db,
+	userId: string,
+	deviceId: string | null,
+) =>
+	createLoginLink(db, userId, {
+		life: CODE_LIFE,
+		deviceId,
+		token: newSignInCode(),
+	});
+
+const redeem = async (db: Db, token: string) => {
 	const [link] = await db
 		.delete(loginLinks)
 		.where(
@@ -122,7 +144,18 @@ export const redeemLoginLink = async (db: Db, token: string) => {
 			),
 		)
 		.returning();
+	return link;
+};
+
+export const redeemLoginLink = async (db: Db, token: string) => {
+	const link = await redeem(db, token);
 	if (!link) throw new ApiError(410, "link_expired");
+	return link;
+};
+
+export const redeemSignInCode = async (db: Db, code: string) => {
+	const link = await redeem(db, code);
+	if (!link) throw new ApiError(400, "code_invalid");
 	return link;
 };
 

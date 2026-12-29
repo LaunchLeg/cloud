@@ -94,6 +94,54 @@ test("a sign-in link works once, and not after its time", async () => {
 	await expect(server.signUp("tardy", invite)).rejects.toThrow();
 });
 
+test("a code signs in on another computer, once", async () => {
+	const page = await server.signUp("mover");
+	const codeOf = async () =>
+		((await (await page("POST", "/sign-in-code")).json()) as { code: string })
+			.code;
+	const enter = (code: string, other = server.browser()) =>
+		other("POST", "/login/code", { code });
+	const code = await codeOf();
+	expect(code).toMatch(/^[0-9A-Z]{5}-[0-9A-Z]{5}$/);
+
+	const other = server.browser();
+	const typed = ` ${code.toLowerCase().replace("-", " ").replaceAll("0", "o").replaceAll("1", "l")} `;
+	expect((await enter(typed, other)).status).toBe(204);
+	expect(await (await other("GET", "/me")).json()).toMatchObject({
+		username: "mover",
+	});
+	for (const wrong of [code, "00000-00000", "nonsense"])
+		expect(await errorOf(await enter(wrong))).toEqual([400, "code_invalid"]);
+
+	const late = await codeOf();
+	await server.db.update(loginLinks).set({ expiresAt: past });
+	expect((await enter(late)).status).toBe(400);
+
+	const unused = await codeOf();
+	await page("DELETE", "/devices");
+	expect((await enter(unused)).status).toBe(400);
+	expect((await other("GET", "/me")).status).toBe(401);
+	expect((await server.browser()("POST", "/sign-in-code")).status).toBe(401);
+});
+
+test("a code from a launcher's panel ends with that launcher", async () => {
+	const page = await server.signUp("opener");
+	const launcher = await server.connect(page);
+	const { url } = (await (await launcher("POST", "/panel-link")).json()) as {
+		url: string;
+	};
+	const opened = server.browser();
+	await opened("POST", "/login", { token: url.split("#")[1] });
+	const { code } = (await (await opened("POST", "/sign-in-code")).json()) as {
+		code: string;
+	};
+	const other = server.browser();
+	expect((await other("POST", "/login/code", { code })).status).toBe(204);
+	await launcher("DELETE", "/device");
+	expect((await other("GET", "/me")).status).toBe(401);
+	expect((await page("GET", "/me")).status).toBe(200);
+});
+
 test("signing out ends the session", async () => {
 	const page = await server.signUp("leaver");
 	expect((await page("POST", "/logout")).status).toBe(204);

@@ -4,7 +4,7 @@ A small server you run yourself for the [LaunchLeg](https://github.com/LaunchLeg
 launcher. It keeps save backups, settings, registries, collections and play time,
 so they follow you and the people you invite to other computers.
 
-- **No passwords.** People sign in with one-time links and connect launchers with a click.
+- **No passwords.** People sign in with one-time links and codes, and connect launchers with a click.
 - **Yours.** One container, PostgreSQL, and files on a disk or in an S3 bucket.
 - **Invitation only.** Nobody can make an account without a link from you.
 
@@ -41,8 +41,12 @@ Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). At h
 ## People
 
 The owner invites others in the panel, under **People**. Each link makes one
-account. Someone who can't sign in any more gets a **Sign-in link** there, or
-opens the panel from their connected launcher.
+account.
+
+To add another computer, choose **Get a code** under **Devices** where you are
+signed in, and type it on the other one. It works once, for 5 minutes. Someone who
+isn't signed in anywhere opens the panel from their connected launcher, or gets a
+**Sign-in link** from the owner, under **People**.
 
 **A sign-in link is that person's account**: whoever opens it is signed in as
 them. The owner can make one for anybody, so only join a server whose owner you

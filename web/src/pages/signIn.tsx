@@ -1,25 +1,59 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { Redirect, useLocation } from "wouter";
 import { type Name, NameFields } from "../components/nameFields.tsx";
 import { Centered } from "../components/shell.tsx";
-import { Button, Problem } from "../components/ui.tsx";
+import { Button, Field, Problem } from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useSession } from "../lib/session.tsx";
 import { useLinkToken } from "../lib/token.ts";
 
 /** Nobody is signed in, and there is no link. */
-export const SignedOut = () => (
-	<Centered title="Sign in with a link">
-		<p className="text-fg-muted">There are no passwords here. To sign in:</p>
-		<ul className="flex list-disc flex-col gap-2 pl-5 text-fg-muted">
-			<li>
-				In a connected launcher, open Settings and choose{" "}
-				<strong className="font-medium text-fg">Open panel</strong>.
-			</li>
-			<li>Or ask the server's owner for a sign-in link.</li>
-		</ul>
-	</Centered>
-);
+export const SignedOut = () => {
+	const { refresh } = useSession();
+	const { busy, error, run } = useAction();
+	const [code, setCode] = useState("");
+	return (
+		<Centered title="Sign in">
+			<form
+				className="flex flex-col gap-4"
+				onSubmit={(event) => {
+					event.preventDefault();
+					run(async () => {
+						await read(api.login.code.$post({ json: { code } }));
+						await refresh();
+					});
+				}}
+			>
+				<Field
+					label="Code from another computer"
+					hint="Where you are signed in, open Devices and choose Get a code."
+					value={code}
+					onChange={(event) => setCode(event.target.value)}
+					placeholder="XXXXX-XXXXX"
+					autoComplete="one-time-code"
+					autoCapitalize="characters"
+					spellCheck={false}
+					maxLength={40}
+					required
+				/>
+				<Problem>{error}</Problem>
+				<Button type="submit" variant="primary" disabled={busy}>
+					Sign in
+				</Button>
+			</form>
+			<p className="text-fg-muted">
+				There are no passwords here. You can also choose{" "}
+				<strong className="font-medium text-fg">Open panel</strong> in a
+				launcher connected on this computer, or ask the server's owner for a
+				sign-in link.
+			</p>
+		</Centered>
+	);
+};
+
+/** An address for a link, without one. */
+const NoLink = () =>
+	useSession().me ? <Redirect to="/" replace /> : <SignedOut />;
 
 /** A sign-in link. Only the button uses it up, so a chat's preview doesn't. */
 export const LoginPage = () => {
@@ -27,7 +61,7 @@ export const LoginPage = () => {
 	const { refresh } = useSession();
 	const [, navigate] = useLocation();
 	const { busy, error, run } = useAction();
-	if (!token) return <SignedOut />;
+	if (!token) return <NoLink />;
 	return (
 		<Centered title="Sign in">
 			<p className="text-fg-muted">
@@ -57,7 +91,7 @@ export const InvitePage = () => {
 	const [, navigate] = useLocation();
 	const { busy, error, run } = useAction();
 	const [name, setName] = useState<Name>({ username: "", displayName: "" });
-	if (!token) return <SignedOut />;
+	if (!token) return <NoLink />;
 	return (
 		<Centered title="Create your account">
 			<form

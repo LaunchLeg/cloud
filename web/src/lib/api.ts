@@ -6,6 +6,7 @@ export const api = hc<PanelApi>("/api/panel");
 
 const MESSAGES: Record<string, string> = {
 	link_expired: "This link was used already or is too old. Ask for a new one.",
+	code_invalid: "This code is wrong, was used already or is too old.",
 	username_taken: "Someone here has this username already.",
 	username_reserved: "This username can't be used.",
 	username_invalid: "Use 3 to 20 letters a-z, digits, hyphens or underscores.",

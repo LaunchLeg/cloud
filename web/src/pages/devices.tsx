@@ -1,9 +1,11 @@
-import { RiLinkUnlinkM } from "@remixicon/react";
+import { RiAddLine, RiLinkUnlinkM } from "@remixicon/react";
 import { useState } from "react";
 import {
 	Button,
 	Card,
 	Confirm,
+	LinkToCopy,
+	Problem,
 	Row,
 	Rows,
 	Waiting,
@@ -13,6 +15,46 @@ import { date } from "../lib/format.ts";
 
 const load = () => read(api.devices.$get());
 type Device = Awaited<ReturnType<typeof load>>[number];
+
+const AddComputer = () => {
+	const [code, setCode] = useState<string>();
+	const { busy, error, run } = useAction();
+	return (
+		<Card
+			title="Add a computer"
+			actions={
+				<Button
+					disabled={busy}
+					onClick={() =>
+						run(async () => {
+							const made = await read(api["sign-in-code"].$post());
+							setCode(made.code);
+						})
+					}
+				>
+					<RiAddLine />
+					{code ? "New code" : "Get a code"}
+				</Button>
+			}
+		>
+			<p className="text-fg-muted">
+				In the launcher on the other computer, open Settings, find Cloud, enter{" "}
+				<code className="text-highlight select-all">
+					{window.location.origin}
+				</code>{" "}
+				and choose Connect. Then type the code in the browser that opens.
+			</p>
+			<Problem>{error}</Problem>
+			{code && (
+				<LinkToCopy
+					key={code}
+					url={code}
+					hint="Signs in as you, once, within 5 minutes. Don't give it to anyone."
+				/>
+			)}
+		</Card>
+	);
+};
 
 export const DevicesPage = () => {
 	const { data: devices, error, reload } = useLoaded(load);
@@ -65,6 +107,7 @@ export const DevicesPage = () => {
 					</div>
 				)}
 			</Card>
+			<AddComputer />
 			{asked && (
 				<Confirm
 					title={

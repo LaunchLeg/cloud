@@ -5,6 +5,7 @@ import { z } from "zod";
 import {
 	connectSchema,
 	displayNameSchema,
+	signInCodeSchema,
 	tokenSchema,
 	usernameSchema,
 } from "../../shared/schemas.ts";
@@ -32,12 +33,14 @@ import {
 	changeMember,
 	createInvite,
 	createLoginLink,
+	createSignInCode,
 	deleteInvite,
 	deleteMember,
 	listInvites,
 	listUsers,
 	profileOf,
 	redeemLoginLink,
+	redeemSignInCode,
 	renameUser,
 } from "../services/users.ts";
 import { sendBackup } from "./files.ts";
@@ -161,6 +164,15 @@ export const panel = ({ db, storage, origin, limits }: Context) => {
 				},
 			)
 			.post(
+				"/login/code",
+				valid("json", z.object({ code: signInCodeSchema })),
+				async (c) => {
+					const link = await redeemSignInCode(db, c.req.valid("json").code);
+					remember(c, await startSession(db, link.userId, link.deviceId));
+					return c.body(null, 204);
+				},
+			)
+			.post(
 				"/invite",
 				valid("json", nameSchema.extend({ token: tokenSchema })),
 				async (c) => {
@@ -175,6 +187,11 @@ export const panel = ({ db, storage, origin, limits }: Context) => {
 				await endSession(db, c.var.session.id);
 				deleteCookie(c, cookie, options);
 				return c.body(null, 204);
+			})
+			.post("/sign-in-code", async (c) => {
+				const { user, session } = c.var;
+				const code = await createSignInCode(db, user.id, session.deviceId);
+				return c.json({ code: `${code.slice(0, 5)}-${code.slice(5)}` });
 			})
 			.get("/me", async (c) =>
 				c.json({

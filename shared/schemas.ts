@@ -46,6 +46,19 @@ export const displayNameSchema = line(40).transform((name) => name || null);
 
 export const tokenSchema = z.string().min(20).max(200);
 
+/** A code typed by hand; letters that look like digits are read as them. */
+export const signInCodeSchema = z
+	.string()
+	.max(40)
+	.transform((code) =>
+		code
+			.toUpperCase()
+			.replace(/[\s-]/g, "")
+			.replaceAll("O", "0")
+			.replace(/[IL]/g, "1"),
+	)
+	.pipe(z.string().regex(/^[0-9A-HJKMNP-TV-Z]{10}$/, "code_invalid"));
+
 /** What a launcher may do. A new feature is a new scope, asked for anew. */
 export const SCOPES = ["profile", "data", "saves"] as const;
 export const scopeSchema = z.enum(SCOPES);

@@ -5,7 +5,11 @@ import { z } from "zod";
 import { ApiError } from "../errors.ts";
 
 // Messages of shared/schemas.ts that say more than "invalid"
-const CODES = new Set(["username_invalid", "username_reserved"]);
+const CODES = new Set([
+	"code_invalid",
+	"username_invalid",
+	"username_reserved",
+]);
 
 export const valid = <
 	Target extends keyof ValidationTargets,
