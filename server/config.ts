@@ -1,0 +1,87 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { z } from "zod";
+
+const MB = 1024 * 1024;
+
+const megabytes = (fallback: number) =>
+	z.coerce
+		.number()
+		.positive()
+		.default(fallback)
+		.transform((mb) => Math.round(mb * MB));
+
+const isLocal = ({ hostname }: URL) =>
+	hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+
+const base = z.object({
+	PUBLIC_URL: z
+		.url({ protocol: /^https?$/ })
+		.transform((url) => new URL(url))
+		.refine(
+			(url) => url.protocol === "https:" || isLocal(url),
+			"must be https:// (http:// only for localhost)",
+		)
+		.refine(
+			(url) => url.pathname === "/" && !url.search && !url.hash,
+			"must be an address of its own, without a path",
+		),
+	DATABASE_URL: z.string().optional(),
+	DATA_DIR: z
+		.string()
+		.default("./data")
+		.transform((dir) => resolve(dir)),
+	PORT: z.coerce.number().int().min(1).max(65535).default(8080),
+	QUOTA_MB: megabytes(5120),
+	// S3 takes at most 5 GB at once
+	MAX_BACKUP_MB: megabytes(1024).refine(
+		(bytes) => bytes <= 5000 * MB,
+		"must be 5000 at most",
+	),
+	KEEP_BACKUPS: z.coerce.number().int().positive().default(10),
+	// Only by invitation for now
+	REGISTRATION: z.literal("invite").default("invite"),
+	STORAGE: z.enum(["local", "s3"]).default("local"),
+});
+
+const s3 = z.object({
+	S3_ENDPOINT: z.url({ protocol: /^https?$/ }).optional(),
+	S3_REGION: z.string().default("us-east-1"),
+	S3_BUCKET: z.string(),
+	S3_ACCESS_KEY_ID: z.string(),
+	S3_SECRET_ACCESS_KEY: z.string(),
+	S3_PREFIX: z
+		.string()
+		.default("")
+		.transform((prefix) => prefix.replace(/^\/+|\/+$/g, ""))
+		.transform((prefix) => (prefix ? `${prefix}/` : "")),
+	S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+});
+
+type Env = Record<string, string | undefined>;
+export type Config = z.infer<typeof base>;
+export type S3Config = z.infer<typeof s3>;
+
+/** An empty value is none; NAME_FILE names a file with the value, as Docker's secrets are. */
+const withFiles = (env: Env): Env => {
+	const values: Env = {};
+	for (const name of [...Object.keys(base.shape), ...Object.keys(s3.shape)]) {
+		const file = env[`${name}_FILE`];
+		values[name] =
+			(file ? readFileSync(file, "utf8").trim() : env[name]) || undefined;
+	}
+	return values;
+};
+
+// Names the settings, never their values: some are secret
+const check = <T>(schema: z.ZodType<T>, env: Env): T => {
+	const parsed = schema.safeParse(withFiles(env));
+	if (parsed.success) return parsed.data;
+	const problems = parsed.error.issues.map(
+		({ path, message }) => `  ${path.join(".")}: ${message}`,
+	);
+	throw new Error(`The configuration is not valid:\n${problems.join("\n")}`);
+};
+
+export const readConfig = (env: Env = process.env) => check(base, env);
+export const readS3Config = (env: Env = process.env) => check(s3, env);

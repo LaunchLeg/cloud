@@ -1,0 +1,36 @@
+import type { Config } from "./config.ts";
+import type { Db } from "./db/index.ts";
+import type { BackupLimits } from "./services/backups.ts";
+import type { Storage } from "./storage/index.ts";
+
+/** What the routes work with. */
+export interface Context {
+	db: Db;
+	storage: Storage;
+	/** The address people open, without a slash at its end */
+	origin: string;
+	limits: BackupLimits;
+}
+
+export const contextOf = (
+	config: Config,
+	db: Db,
+	storage: Storage,
+): Context => ({
+	db,
+	storage,
+	origin: config.PUBLIC_URL.origin,
+	limits: {
+		quota: config.QUOTA_MB,
+		maxBackup: config.MAX_BACKUP_MB,
+		keep: config.KEEP_BACKUPS,
+	},
+});
+
+/* Links have their token after the #, which browsers don't send: it is in no log. */
+
+export const inviteUrl = (origin: string, token: string) =>
+	`${origin}/invite#${token}`;
+
+export const loginUrl = (origin: string, token: string) =>
+	`${origin}/login#${token}`;

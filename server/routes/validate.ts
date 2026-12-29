@@ -1,0 +1,31 @@
+import { zValidator } from "@hono/zod-validator";
+import type { ValidationTargets } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
+import { ApiError } from "../errors.ts";
+
+// Messages of shared/schemas.ts that say more than "invalid"
+const CODES = new Set(["username_invalid", "username_reserved"]);
+
+export const valid = <
+	Target extends keyof ValidationTargets,
+	Schema extends z.ZodType,
+>(
+	target: Target,
+	schema: Schema,
+) =>
+	zValidator(target, schema, (result) => {
+		if (result.success) return;
+		const message = result.error.issues[0]?.message ?? "";
+		throw new ApiError(400, CODES.has(message) ? message : "invalid");
+	});
+
+export const idParam = valid("param", z.object({ id: z.uuid() }));
+
+export const limitBody = (maxSize: number) =>
+	bodyLimit({
+		maxSize,
+		onError: () => {
+			throw new ApiError(413, "too_large");
+		},
+	});

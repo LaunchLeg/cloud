@@ -1,0 +1,34 @@
+import { fileURLToPath } from "node:url";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { migrate } from "drizzle-orm/node-postgres/migrator";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import pg from "pg";
+import * as schema from "./schema.ts";
+
+/** Postgres, or PGlite in tests and development. */
+export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+
+export const MIGRATIONS = new URL("./migrations", import.meta.url);
+
+// Any number, the same for every instance of the server
+const MIGRATION_LOCK = 7_265_001;
+
+/** Connects and brings the tables up to date, one instance at a time. */
+export const openDb = async (url: string | undefined) => {
+	// Without an address, pg reads PGHOST, PGUSER, PGPASSWORD and so on
+	const pool = new pg.Pool(url ? { connectionString: url } : {});
+	// A lost idle connection is replaced; without this it would end the process
+	pool.on("error", (err) => console.error("Database:", err.message));
+	const db = drizzle(pool, { schema });
+	const lock = await pool.connect();
+	try {
+		await lock.query("select pg_advisory_lock($1)", [MIGRATION_LOCK]);
+		await migrate(db, { migrationsFolder: fileURLToPath(MIGRATIONS) });
+	} finally {
+		await lock
+			.query("select pg_advisory_unlock($1)", [MIGRATION_LOCK])
+			.catch(() => {});
+		lock.release();
+	}
+	return { db: db as Db, close: () => pool.end() };
+};
