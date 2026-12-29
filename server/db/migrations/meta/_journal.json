@@ -29,6 +29,13 @@
       "when": 1798587703356,
       "tag": "0003_given_passwords",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798588427099,
+      "tag": "0004_restored_versions",
+      "breakpoints": true
     }
   ]
 }

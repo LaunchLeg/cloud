@@ -30,6 +30,11 @@ import {
 	storageOf,
 } from "../services/backups.ts";
 import {
+	compareRevision,
+	readLibrary,
+	restoreRevision,
+} from "../services/documents.ts";
+import {
 	checkPassword,
 	findIdentity,
 	joinWithInvite,
@@ -52,7 +57,13 @@ import {
 import { admin } from "./admin.ts";
 import { sendBackup } from "./files.ts";
 import { trips } from "./oauth.ts";
-import { appQuery, idParam, limitBody, valid } from "./validate.ts";
+import {
+	appQuery,
+	idParam,
+	limitBody,
+	revisionParam,
+	valid,
+} from "./validate.ts";
 
 type Session = NonNullable<Awaited<ReturnType<typeof readSession>>>;
 export interface Env {
@@ -316,6 +327,33 @@ export const panel = (context: Context) => {
 				await deleteDevice(db, c.var.user, c.req.valid("param").id);
 				return c.body(null, 204);
 			})
+			.get("/library", async (c) =>
+				c.json(await readLibrary(db, c.var.user.id)),
+			)
+			.get("/library/:revision/changes", revisionParam, async (c) =>
+				c.json(
+					await compareRevision(
+						db,
+						c.var.user.id,
+						c.req.valid("param").revision,
+					),
+				),
+			)
+			.post(
+				"/library/:revision/restore",
+				revisionParam,
+				// The newest version they saw, so nothing newer is lost unseen
+				valid("json", z.object({ newest: z.int().positive() })),
+				async (c) => {
+					await restoreRevision(
+						db,
+						c.var.user.id,
+						c.req.valid("param").revision,
+						c.req.valid("json").newest,
+					);
+					return c.body(null, 204);
+				},
+			)
 			.get("/backups", async (c) =>
 				c.json(await listBackups(db, c.var.user.id)),
 			)

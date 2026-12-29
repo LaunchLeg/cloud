@@ -62,6 +62,14 @@ The panel has two sides. The first is everyone's own: saves, devices, account.
 launchers and saves, suspending and deleting accounts, and the server's limits.
 The owner can download and delete anybody's saves there.
 
+### Library and settings
+
+**Library** shows what the launchers sync besides saves: play time, favourites,
+collections, registries and launcher settings. The server keeps the last 10
+versions, and the last one of each day for 2 weeks. Going back to one lists what it
+would change first, never takes play time away, and reaches the launchers the next
+time they sync. A registry that comes back still has to be added in each launcher.
+
 ### Passwords and other accounts
 
 One-time links and codes always work. These are off until you set them in `.env`:

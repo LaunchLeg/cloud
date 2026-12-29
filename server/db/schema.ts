@@ -167,6 +167,8 @@ export const documents = pgTable(
 		deviceId: uuid("device_id").references(() => devices.id, {
 			onDelete: "set null",
 		}),
+		// When the version it brought back was made, for one from the panel
+		restoredFrom: timestamp("restored_from", { withTimezone: true }),
 		createdAt: createdAt(),
 	},
 	(t) => [primaryKey({ columns: [t.userId, t.revision] })],

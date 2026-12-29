@@ -1,0 +1,1 @@
+ALTER TABLE "documents" ADD COLUMN "restored_from" timestamp with time zone;

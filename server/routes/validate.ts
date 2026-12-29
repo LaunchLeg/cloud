@@ -27,6 +27,13 @@ export const valid = <
 
 export const idParam = valid("param", z.object({ id: z.uuid() }));
 
+const REVISION = /^[1-9]\d{0,8}$/;
+
+export const revisionParam = valid(
+	"param",
+	z.object({ revision: z.string().regex(REVISION).transform(Number) }),
+);
+
 export const appQuery = valid(
 	"query",
 	z.object({ app: z.string().min(1).max(200) }),

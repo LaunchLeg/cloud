@@ -15,8 +15,14 @@ export const date = (at: string | number) =>
 		timeStyle: "short",
 	});
 
-export const plural = (count: number, one: string) =>
-	`${count} ${one}${count === 1 ? "" : "s"}`;
+export const plural = (count: number, one: string, many = `${one}s`) =>
+	`${count} ${count === 1 ? one : many}`;
+
+/** Time played: "12 h", or minutes when it is less than one. */
+export const played = (seconds: number) =>
+	seconds < 3600
+		? `${Math.ceil(seconds / 60)} min`
+		: `${(seconds / 3600).toLocaleString(undefined, { maximumFractionDigits: seconds < 36_000 ? 1 : 0 })} h`;
 
 const MB = 1024 * 1024;
 

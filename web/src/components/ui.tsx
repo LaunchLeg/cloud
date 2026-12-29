@@ -205,11 +205,12 @@ export const LinkToCopy = ({ url, hint }: { url: string; hint: string }) => {
 	);
 };
 
-/** A question before something that can't be undone. */
+/** A question before something big. */
 export const Confirm = ({
 	title,
 	children,
 	action,
+	variant = "danger",
 	error,
 	busy,
 	disabled,
@@ -219,6 +220,8 @@ export const Confirm = ({
 	title: string;
 	children: ReactNode;
 	action: string;
+	/** "primary" for what takes nothing away for good */
+	variant?: "danger" | "primary";
 	error?: string;
 	busy: boolean;
 	disabled?: boolean;
@@ -251,7 +254,7 @@ export const Confirm = ({
 					<Button variant="ghost" onClick={() => dialog.current?.close()}>
 						Cancel
 					</Button>
-					<Button type="submit" variant="danger" disabled={busy || disabled}>
+					<Button type="submit" variant={variant} disabled={busy || disabled}>
 						{action}
 					</Button>
 				</div>

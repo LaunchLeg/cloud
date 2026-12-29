@@ -35,6 +35,8 @@ const MESSAGES: Record<string, string> = {
 	not_found: "It isn't there any more. Reload the page.",
 	wrong_origin:
 		"This isn't the server's own address (PUBLIC_URL). Open the panel there.",
+	data_changed:
+		"A launcher synced something new meanwhile. Reload the page and look again.",
 	invalid: "The server didn't accept that.",
 };
 

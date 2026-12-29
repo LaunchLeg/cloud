@@ -1,8 +1,9 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { backups, documents, users } from "../server/db/schema.ts";
 import { cleanBackups } from "../server/services/backups.ts";
 import { DAY } from "../server/services/tokens.ts";
+import { findUser } from "../server/services/users.ts";
 import { keysOf, MB, startServer } from "./server.ts";
 
 let server: Awaited<ReturnType<typeof startServer>>;
@@ -76,6 +77,32 @@ test("keeps the last revisions", async () => {
 	expect(await (await launcher("GET", "/data")).json()).toMatchObject({
 		revision: 12,
 	});
+});
+
+test("the last version of each day stays for two weeks", async () => {
+	const { launcher } = await player();
+	const own = eq(
+		documents.userId,
+		(await findUser(server.db, `player-${count}`))?.id as string,
+	);
+	// Two a day on days 20 to 1, before 10 of today
+	for (let i = 0; i < 40; i++) {
+		await put(launcher, i, String(i));
+		await server.db
+			.update(documents)
+			.set({ createdAt: new Date(Date.now() - (20 - (i >> 1)) * DAY) })
+			.where(and(own, eq(documents.revision, i + 1)));
+	}
+	for (let i = 40; i < 50; i++) await put(launcher, i, String(i));
+	const rows = await server.db
+		.select({ revision: documents.revision })
+		.from(documents)
+		.where(own)
+		.orderBy(documents.revision);
+	expect(rows.map(({ revision }) => revision)).toEqual([
+		...Array.from({ length: 13 }, (_, i) => 16 + 2 * i),
+		...Array.from({ length: 10 }, (_, i) => 41 + i),
+	]);
 });
 
 test("a backup is there once its whole file came", async () => {

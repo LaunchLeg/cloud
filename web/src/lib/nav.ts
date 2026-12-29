@@ -3,6 +3,8 @@ import {
 	RiComputerLine,
 	RiDashboardFill,
 	RiDashboardLine,
+	RiGamepadFill,
+	RiGamepadLine,
 	RiGroupFill,
 	RiGroupLine,
 	RiHomeFill,
@@ -29,6 +31,12 @@ export interface NavPage {
 export const MY_PAGES: NavPage[] = [
 	{ to: "/", label: "Overview", icon: RiHomeLine, activeIcon: RiHomeFill },
 	{ to: "/saves", label: "Saves", icon: RiSave3Line, activeIcon: RiSave3Fill },
+	{
+		to: "/library",
+		label: "Library",
+		icon: RiGamepadLine,
+		activeIcon: RiGamepadFill,
+	},
 	{
 		to: "/devices",
 		label: "Devices",

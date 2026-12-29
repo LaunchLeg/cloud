@@ -18,6 +18,7 @@ import { ChoosePasswordPage } from "./pages/choosePassword.tsx";
 import { ConnectPage } from "./pages/connect.tsx";
 import { DevicesPage } from "./pages/devices.tsx";
 import { HomePage } from "./pages/home.tsx";
+import { LibraryPage } from "./pages/library.tsx";
 import { SavesPage } from "./pages/saves.tsx";
 import { InvitePage, LoginPage, SignedOut } from "./pages/signIn.tsx";
 
@@ -34,6 +35,7 @@ const Pages = ({ me }: { me: Me | undefined }) => (
 						<Route path="/" component={HomePage} />
 						<Route path="/devices" component={DevicesPage} />
 						<Route path="/saves" component={SavesPage} />
+						<Route path="/library" component={LibraryPage} />
 						<Route path="/account" component={AccountPage} />
 						{me.role === "owner" && (
 							<>
