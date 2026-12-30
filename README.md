@@ -25,7 +25,7 @@ The log has a link that makes the **owner's** account. Open it and choose a
 username. The link works once, for 24 hours; until there is an owner, each
 restart prints a new one.
 
-Then, in the launcher: **Settings → Launcher → Cloud**, enter
+Then, in the launcher: **Launcher settings → General → Cloud**, enter
 `https://<your domain>` and choose **Connect**.
 
 ### Without a public address
