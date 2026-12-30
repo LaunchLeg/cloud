@@ -2,6 +2,8 @@ name: launchleg-cloud
 
 services:
   cloud:
+    image: ghcr.io/launchleg/cloud:${CLOUD_VERSION:-latest}
+    # Only from a copy of the repository: docker compose up -d --build
     build: .
     restart: unless-stopped
     depends_on:

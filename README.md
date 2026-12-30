@@ -16,7 +16,9 @@ You need Docker and a domain name that points to the server, with ports 80 and
 443 open. Caddy gets the HTTPS certificate by itself.
 
 ```sh
-cp .env.example .env      # set DOMAIN and POSTGRES_PASSWORD
+curl -LO https://github.com/LaunchLeg/cloud/releases/latest/download/compose.yaml
+curl -Lo .env https://github.com/LaunchLeg/cloud/releases/latest/download/env.example
+# set DOMAIN and POSTGRES_PASSWORD in .env, then:
 docker compose up -d
 docker compose logs cloud
 ```
@@ -31,8 +33,10 @@ Then, in the launcher: **Launcher settings → General → Cloud**, enter
 ### Without a public address
 
 Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). When
-something else provides it, leave Caddy out: add this to `.env`, and the server
-answers on port 8080 of this computer alone.
+something else provides it, leave Caddy out: put
+[compose.proxy.yaml](https://github.com/LaunchLeg/cloud/releases/latest/download/compose.proxy.yaml)
+beside `compose.yaml` and add this to `.env`. The server then answers on port 8080 of
+this computer alone.
 
 ```sh
 COMPOSE_PATH_SEPARATOR=,
@@ -169,11 +173,14 @@ docker compose exec -T cloud tar -C /data -x < files.tar
 ## Update it
 
 ```sh
-git pull
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-The database is brought up to date when the server starts. **A new major version
+The database is brought up to date when the server starts, and an older version may
+not read it afterwards: [back it up](#back-it-up) first. To choose when a new version
+comes, set `CLOUD_VERSION` in `.env`. The
+[releases](https://github.com/LaunchLeg/cloud/releases) say what changed. **A new major version
 of PostgreSQL** can't read the old one's files: dump the database, remove its
 volume, change the image's version and restore the dump.
 
@@ -205,6 +212,9 @@ TEST_S3=1 S3_ENDPOINT=... S3_BUCKET=... yarn test test/storage.test.ts
 | `server/storage/` | Where files are: `local`, `s3` |
 | `shared/` | What requests may hold, checked on both sides |
 | `web/` | The panel, in React |
+
+**From source:** `docker compose up -d --build` in a copy of the repository, with
+`.env.example` as `.env`.
 
 ## License
 
