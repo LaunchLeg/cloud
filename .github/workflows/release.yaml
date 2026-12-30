@@ -1,0 +1,83 @@
+name: Release
+
+# Started by hand: runs the checks, puts the image on ghcr.io and makes the tag
+# and the GitHub release. The version is the one in package.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/launchleg/cloud
+
+jobs:
+  # What would otherwise fail only after the checks
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version in package.json has to be like 1.2.3."
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$version" --silent 2>/dev/null; then
+            echo "::error::v$version is already released. Raise the version in package.json first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: prepare
+    uses: ./.github/workflows/checks.yaml
+
+  publish:
+    needs: [prepare, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # The tag and the release
+      contents: write
+      # The image
+      packages: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and push the image
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx create --use
+          docker buildx build --push \
+            --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --tag "$IMAGE:$VERSION" \
+            --tag "$IMAGE:${VERSION%.*}" \
+            --tag "$IMAGE:latest" .
+      # With what setting it up needs; GitHub renames files that start with a dot
+      - name: Make the release
+        run: |
+          cp .env.example env.example
+          gh release create "v$VERSION" compose.yaml compose.proxy.yaml env.example \
+            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes

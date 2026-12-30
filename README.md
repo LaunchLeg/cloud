@@ -216,6 +216,10 @@ TEST_S3=1 S3_ENDPOINT=... S3_BUCKET=... yarn test test/storage.test.ts
 **From source:** `docker compose up -d --build` in a copy of the repository, with
 `.env.example` as `.env`.
 
+**Release:** raise the version in `package.json`, then start **Release** under
+**Actions** on GitHub. It runs **Checks**, puts the image for x64 and ARM on ghcr.io, and
+makes the tag and the release. Both workflows start only by hand.
+
 ## License
 
 [MIT](LICENSE)
