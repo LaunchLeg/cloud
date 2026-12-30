@@ -30,13 +30,20 @@ Then, in the launcher: **Settings → Launcher → Cloud**, enter
 
 ### Without a public address
 
-Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). At home:
+Launchers only connect over HTTPS (plain HTTP works for `localhost` alone). When
+something else provides it, leave Caddy out: add this to `.env`, and the server
+answers on port 8080 of this computer alone.
 
-- **Tailscale:** run the `cloud` service with port 8080 published on localhost,
-  then `tailscale serve --bg 8080`, and set `PUBLIC_URL` to the
-  `https://<machine>.<tailnet>.ts.net` address it gives.
-- **Your own proxy:** leave the `caddy` service out and send your proxy's
-  traffic to port 8080. `PUBLIC_URL` has to be the address people type.
+```sh
+COMPOSE_PATH_SEPARATOR=,
+COMPOSE_FILE=compose.yaml,compose.proxy.yaml
+#LOCAL_PORT=8080      # if something else uses 8080
+```
+
+`DOMAIN` is always the address people type, without `https://`:
+
+- **Tailscale:** `DOMAIN=<machine>.<tailnet>.ts.net`, then `tailscale serve --bg 8080`.
+- **Your own proxy:** send its traffic for `DOMAIN` to `127.0.0.1:8080`.
 
 ## People
 
