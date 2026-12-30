@@ -147,16 +147,16 @@ Keep the database and the files (the `/data` volume, or the bucket):
 
 ```sh
 docker compose exec -T db pg_dump -U cloud -Fc cloud > cloud.dump
-docker compose cp cloud:/data ./data-backup
+docker compose exec -T cloud tar -C /data -c . > files.tar
 ```
 
 To restore on a new server:
 
 ```sh
-docker compose up -d db
+docker compose up -d --wait db
 docker compose exec -T db pg_restore -U cloud -d cloud --clean --if-exists < cloud.dump
-docker compose up -d
-docker compose cp ./data-backup/. cloud:/data
+docker compose up -d --wait
+docker compose exec -T cloud tar -C /data -x < files.tar
 ```
 
 ## Update it
