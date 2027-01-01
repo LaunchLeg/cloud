@@ -3,6 +3,38 @@
 A launcher can be built under [another name](https://github.com/LaunchLeg/launcher/blob/main/docs/branding/README.md),
 with its own look and games. A server can belong to such a launcher.
 
+## Give it your launcher's look
+
+The panel can have your launcher's theme, fonts, logo and a name of its own.
+
+1. In your copy of the launcher, run:
+
+   ```sh
+   yarn cloud-theme --brand acme
+   ```
+
+2. Copy the folder it makes, `cloud-brand/`, to the server, beside `compose.yaml`, and call
+   it `brand`.
+3. Add a `compose.override.yaml` beside it:
+
+   ```yaml
+   services:
+     cloud:
+       volumes: ["./brand:/brand:ro"]
+   ```
+
+   If `.env` sets `COMPOSE_FILE`, add `compose.override.yaml` to its list.
+4. Set the name in `.env`:
+
+   ```sh
+   CLOUD_NAME=Acme Cloud
+   ```
+
+5. Run `docker compose up -d --force-recreate cloud`. Do so after each change of the folder
+   too: the server reads it when it starts.
+
+The panel shows your brand's theme, not one that a player picked for their own launcher.
+
 ## Let only one launcher connect
 
 ```sh

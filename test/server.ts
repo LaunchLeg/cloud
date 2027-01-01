@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { createApp } from "../server/app.ts";
+import { OWN_LOOK } from "../server/brand.ts";
 import type { Context } from "../server/context.ts";
 import { type Db, openDb } from "../server/db/index.ts";
 import { openLocalDb } from "../server/db/memory.ts";
@@ -46,10 +47,14 @@ export const startServer = async (
 	const { db, close } = await testDb();
 	const dir = await mkdtemp(join(tmpdir(), "launchleg-cloud-"));
 	const storage = await localStorage(dir);
-	const app = createApp({
+	const context: Context = {
 		db,
 		storage,
 		origin: ORIGIN,
+		name: "LaunchLeg Cloud",
+		brand: OWN_LOOK,
+		privacyUrl: null,
+		termsUrl: null,
 		scheme: null,
 		limits: {
 			quota: 10 * MB,
@@ -63,7 +68,8 @@ export const startServer = async (
 		registration,
 		signIn: { passwords: true, providers },
 		...change,
-	});
+	};
+	const app = createApp(context);
 
 	/** A browser: keeps its cookie and says where it is. */
 	const browser = () => {
@@ -155,6 +161,7 @@ export const startServer = async (
 
 	return {
 		app,
+		context,
 		db,
 		storage,
 		browser,

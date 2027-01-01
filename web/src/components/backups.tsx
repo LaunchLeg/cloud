@@ -80,7 +80,7 @@ const BackupRow = ({
 						download
 						aria-label={`Download the backup of ${made}`}
 						title="Download"
-						className="flex size-9 items-center justify-center rounded-control text-fg-muted transition-colors hover:bg-tint hover:text-fg"
+						className="flex size-9 items-center justify-center rounded-icon-button text-fg-muted transition-colors hover:bg-tint-strong hover:text-fg"
 					>
 						<RiDownload2Line className="size-4.5" />
 					</a>
@@ -168,11 +168,11 @@ export const BackupList = ({
 				<details
 					key={game.appId}
 					open={games.length === 1 || undefined}
-					className="group rounded-card border border-line bg-surface"
+					className="group rounded-card border border-line bg-surface shadow-(--shadow-card)"
 				>
-					<summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-5 [&::-webkit-details-marker]:hidden">
+					<summary className="flex cursor-pointer list-none items-center gap-3 rounded-card p-4 [&::-webkit-details-marker]:hidden">
 						<div className="min-w-0 flex-1">
-							<h2 className="wrap-anywhere">{game.name}</h2>
+							<h2 className="font-medium wrap-anywhere">{game.name}</h2>
 							<p className="text-fg-subtle">
 								{plural(game.backups.length, "backup")}, {bytes(game.size)},
 								newest {date(game.backups[0]?.madeAt ?? 0)}
@@ -180,7 +180,7 @@ export const BackupList = ({
 						</div>
 						<RiArrowDownSLine className="size-5 shrink-0 text-fg-muted transition-transform group-open:rotate-180 motion-reduce:transition-none" />
 					</summary>
-					<div className="flex flex-col gap-6 border-line border-t p-5">
+					<div className="flex flex-col gap-6 border-line-soft border-t p-4">
 						<Rows>
 							{game.backups.map((backup) => (
 								<BackupRow

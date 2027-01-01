@@ -421,7 +421,7 @@ export const PersonPage = ({ id }: { id: string }) => {
 			{person.role === "member" && (
 				<Access person={person} onChanged={reload} />
 			)}
-			<h2>Saves</h2>
+			<h2 className="type-label px-0.5 text-[13px] text-fg-subtle">Saves</h2>
 			<BackupList
 				source={saves}
 				empty="No launcher of theirs has uploaded any."

@@ -72,7 +72,7 @@ export const PeoplePage = () => {
 							<li key={person.id}>
 								<Link
 									to={`/admin/people/${person.id}`}
-									className="-mx-2 flex items-center gap-3 rounded-control px-2 py-3 transition-colors hover:bg-tint"
+									className="-mx-2 flex items-center gap-3 rounded-field px-2 py-3 transition-colors hover:bg-tint"
 								>
 									<div className="min-w-0 flex-1">
 										<div className="flex flex-wrap items-center gap-2 font-medium wrap-anywhere">

@@ -160,7 +160,15 @@ export const panel = (context: Context) => {
 				},
 			)
 			/** What the pages need before anyone signs in */
-			.get("/site", (c) => c.json({ scheme }))
+			.get("/site", (c) =>
+				c.json({
+					name: context.name,
+					logo: context.brand.logo,
+					privacyUrl: context.privacyUrl,
+					termsUrl: context.termsUrl,
+					scheme,
+				}),
+			)
 			.get("/sign-in", async (c) => {
 				const { accounts } = await readLimits(db, limits);
 				const open = (await isOpen()) && !(await isFull(db, accounts));

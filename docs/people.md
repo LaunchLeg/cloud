@@ -27,7 +27,10 @@ For a server open to people you don't know:
    [your own OpenID Connect server](signing-in.md#your-own-openid-connect-server). People
    make their account with one of these. A password alone isn't enough: the server knows
    no email addresses, so only you could replace a forgotten one.
-2. In the panel, open **Manage the server → Settings → New accounts** and choose
+2. Write a privacy policy, and set its address in `.env` as `PRIVACY_URL`. You keep what
+   people play and their saves, and can read all of it: say so, and what you do with it.
+   Terms can go in `TERMS_URL`.
+3. In the panel, open **Manage the server → Settings → New accounts** and choose
    **Anyone**. Or set `REGISTRATION=open` in `.env`.
 
 Someone new then chooses **Connect** in their launcher, signs in with that account, and

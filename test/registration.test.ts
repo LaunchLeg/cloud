@@ -16,11 +16,14 @@ beforeAll(async () => {
 	const config = readConfig({
 		PUBLIC_URL: ORIGIN,
 		REGISTRATION: "open",
+		PRIVACY_URL: "https://example.com/privacy",
 		OIDC_ISSUER: oidc.issuer,
 		OIDC_CLIENT_ID: "client",
 		OIDC_CLIENT_SECRET: "secret",
 	});
-	server = await startServer({}, openProviders(config), config.REGISTRATION);
+	server = await startServer({}, openProviders(config), config.REGISTRATION, {
+		privacyUrl: config.PRIVACY_URL,
+	});
 	boss = await server.owner();
 });
 afterAll(async () => {
@@ -193,6 +196,14 @@ test("it needs a way to sign in with an account elsewhere", async () => {
 	expect(() =>
 		readConfig({ PUBLIC_URL: ORIGIN, REGISTRATION: "open", PASSWORDS: "true" }),
 	).toThrow("REGISTRATION");
+	expect(() =>
+		readConfig({
+			PUBLIC_URL: ORIGIN,
+			REGISTRATION: "open",
+			GITHUB_CLIENT_ID: "a",
+			GITHUB_CLIENT_SECRET: "b",
+		}),
+	).toThrow("PRIVACY_URL");
 	expect(readConfig({ PUBLIC_URL: ORIGIN }).REGISTRATION).toBe("invite");
 
 	const bare = await startServer();

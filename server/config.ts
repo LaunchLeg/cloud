@@ -22,6 +22,12 @@ const atMost = z.coerce.number().int().positive().optional();
 const isLocal = ({ hostname }: URL) =>
 	hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 
+const page = z
+	.url({ protocol: /^https?$/ })
+	.transform((url) => new URL(url).href)
+	.nullable()
+	.default(null);
+
 const SIGN_IN = ["DISCORD", "GOOGLE", "GITHUB", "OIDC"] as const;
 
 const settings = z.object({
@@ -36,6 +42,12 @@ const settings = z.object({
 			(url) => url.pathname === "/" && !url.search && !url.hash,
 			"must be an address of its own, without a path",
 		),
+	// The name and look of the panel, for a launcher of another brand
+	CLOUD_NAME: z.string().trim().max(60).default("LaunchLeg Cloud"),
+	BRAND_DIR: z.string().optional(),
+	// What people agree to when they make an account
+	PRIVACY_URL: page,
+	TERMS_URL: page,
 	// Without it every launcher can connect
 	LAUNCHER_SCHEME: schemeSchema.optional(),
 	DATABASE_URL: z.string().optional(),
@@ -103,6 +115,12 @@ const base = settings.superRefine((config, context) => {
 			code: "custom",
 			path: ["REGISTRATION"],
 			message: `open needs a way to sign in with an account elsewhere: ${SIGN_IN.join(", ")}`,
+		});
+	if (config.REGISTRATION === "open" && !config.PRIVACY_URL)
+		context.addIssue({
+			code: "custom",
+			path: ["PRIVACY_URL"],
+			message: "is needed with REGISTRATION=open",
 		});
 });
 

@@ -38,18 +38,20 @@ export const readLimits = async (db: Db, defaults: Limits): Promise<Limits> => {
 	};
 };
 
-/** Who can make an account now. Open needs a provider, which may be gone since. */
+/** Who can make an account now. Open needs a provider and a privacy policy, which may be gone since. */
 export const readRegistration = async (
 	db: Db,
 	{
 		registration,
 		signIn,
+		privacyUrl,
 	}: {
 		registration: Registration;
+		privacyUrl: string | null;
 		signIn: { providers: readonly unknown[] };
 	},
 ): Promise<Registration> => {
-	if (!signIn.providers.length) return "invite";
+	if (!signIn.providers.length || !privacyUrl) return "invite";
 	const [row] = await db
 		.select({ registration: settings.registration })
 		.from(settings);

@@ -10,7 +10,7 @@ launcher's guide.
 | [People](people.md) | Adding people, their computers, and what the owner can do |
 | [Signing in](signing-in.md) | Links, codes, passwords and accounts elsewhere |
 | [Settings](settings.md) | Everything you can set in `.env`, and files in S3 |
-| [A server for one launcher](branding.md) | Your launcher's server: who can connect |
+| [A server for one launcher](branding.md) | Your launcher's look for the panel, and letting only it connect |
 | [Maintenance](maintenance.md) | Backups, restoring, updates, and getting back in |
 | [Development](development.md) | Running, testing and releasing the code |
 

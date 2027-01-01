@@ -8,6 +8,7 @@ import { Button, Field, Problem, Waiting } from "../components/ui.tsx";
 import { api, read, useAction, useLoaded } from "../lib/api.ts";
 import { arrival } from "../lib/arrival.ts";
 import { useSession } from "../lib/session.tsx";
+import { useSite } from "../lib/site.tsx";
 import { useLinkToken } from "../lib/token.ts";
 
 const PasswordForm = ({ onTry }: { onTry: () => void }) => {
@@ -127,6 +128,42 @@ const ProviderButtons = ({
 	);
 };
 
+/** What people should know before they have an account. */
+const BeforeJoining = () => {
+	const { privacyUrl, termsUrl } = useSite();
+	const link = (url: string, label: string) => (
+		<a
+			href={url}
+			target="_blank"
+			rel="noreferrer"
+			className="text-highlight underline"
+		>
+			{label}
+		</a>
+	);
+	return (
+		<div className="flex flex-col gap-2 text-fg-subtle">
+			<p>
+				Your saves and settings aren't encrypted on the server: whoever runs it
+				can read them, and sign in as you.
+			</p>
+			{termsUrl && privacyUrl ? (
+				<p>
+					By creating an account you accept the {link(termsUrl, "terms")}. What
+					happens with your data is in the {link(privacyUrl, "privacy policy")}.
+				</p>
+			) : termsUrl ? (
+				<p>By creating an account you accept the {link(termsUrl, "terms")}.</p>
+			) : privacyUrl ? (
+				<p>
+					What happens with your data is in the{" "}
+					{link(privacyUrl, "privacy policy")}.
+				</p>
+			) : null}
+		</div>
+	);
+};
+
 type Offered = Awaited<ReturnType<typeof loadOffered>>;
 
 /** Someone new came back from a provider: a username is all that is missing. */
@@ -166,6 +203,7 @@ const SignUp = ({
 				}}
 			>
 				<NameFields name={name} onChange={setName} />
+				<BeforeJoining />
 				<Problem>{error}</Problem>
 				<Button type="submit" variant="primary" disabled={busy}>
 					Create account
@@ -331,6 +369,7 @@ export const InvitePage = () => {
 						required={!offered.providers.length}
 					/>
 				)}
+				<BeforeJoining />
 				<Problem>{error}</Problem>
 				<Button type="submit" variant="primary" disabled={busy}>
 					Create account

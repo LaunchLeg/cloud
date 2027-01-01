@@ -16,22 +16,54 @@ import {
 	type NavPage,
 } from "../lib/nav.ts";
 import { useMe } from "../lib/session.tsx";
+import { useSite } from "../lib/site.tsx";
 import { Button, Problem, Usage } from "./ui.tsx";
 
-const Brand = () => (
-	<span className="flex items-center gap-2.5 text-base font-medium">
-		<img src="/logo.svg" alt="" className="size-7" />
-		LaunchLeg Cloud
-	</span>
-);
+const Brand = () => {
+	const { name, logo } = useSite();
+	return (
+		<span className="flex min-w-0 items-center gap-2.5 type-heading text-base text-fg-strong">
+			<img src={logo} alt="" className="size-7 rounded-logo object-contain" />
+			<span className="min-w-0 wrap-anywhere">{name}</span>
+		</span>
+	);
+};
+
+/** What the owner has people agree to. */
+const LegalLinks = () => {
+	const { privacyUrl, termsUrl } = useSite();
+	const links = [
+		{ url: termsUrl, label: "Terms" },
+		{ url: privacyUrl, label: "Privacy" },
+	];
+	if (!termsUrl && !privacyUrl) return null;
+	return (
+		<footer className="flex justify-center gap-4 text-xs text-fg-subtle">
+			{links.map(
+				({ url, label }) =>
+					url && (
+						<a
+							key={label}
+							href={url}
+							target="_blank"
+							rel="noreferrer"
+							className="underline hover:text-fg"
+						>
+							{label}
+						</a>
+					),
+			)}
+		</footer>
+	);
+};
 
 // A row of the sidebar, as the launcher's own
 const row =
-	"relative flex min-h-10 items-center gap-3 rounded-control px-2.5 font-medium transition-colors";
+	"relative flex min-h-10 items-center gap-3 rounded-nav-item px-2.5 font-medium transition-colors duration-150 ease-out-quint";
 const rowState = (active: boolean) =>
 	active
-		? "bg-tint-active text-fg before:absolute before:inset-y-3 before:-left-2 before:w-0.5 before:rounded-r-full before:bg-focus"
-		: "text-fg-subtle hover:bg-tint hover:text-fg";
+		? "bg-nav-active text-fg-strong before:absolute before:inset-y-3 before:-left-2 before:w-0.5 before:rounded-r-nav-marker before:bg-nav-marker"
+		: "text-fg-subtle hover:bg-nav-hover hover:text-fg-soft";
 
 const NavRow = ({ page, active }: { page: NavPage; active: boolean }) => {
 	const Icon = active ? page.activeIcon : page.icon;
@@ -63,7 +95,7 @@ const Me = ({ active }: { active: boolean }) => {
 				>
 					<span
 						aria-hidden
-						className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-fg uppercase"
+						className="flex size-8 shrink-0 items-center justify-center rounded-dot bg-accent-500 text-on-accent uppercase"
 					>
 						{[...name][0]}
 					</span>
@@ -103,7 +135,7 @@ const Sidebar = ({ location }: { location: string }) => {
 			{inAdmin ? (
 				<Link
 					to="/"
-					className="flex min-h-12 items-center gap-3 rounded-control px-2.5 transition-colors hover:bg-tint"
+					className="flex min-h-12 items-center gap-3 rounded-nav-item px-2.5 transition-colors hover:bg-nav-hover"
 				>
 					<RiArrowLeftLine className="size-4.5 shrink-0 text-fg-subtle" />
 					<span>
@@ -133,7 +165,7 @@ const Sidebar = ({ location }: { location: string }) => {
 			{!inAdmin && (
 				<Link
 					to="/saves"
-					className="rounded-control px-2.5 py-2 text-xs transition-colors hover:bg-tint"
+					className="rounded-nav-item px-2.5 py-2 text-xs transition-colors hover:bg-nav-hover"
 				>
 					<Usage
 						label="Space"
@@ -233,9 +265,10 @@ export const Centered = ({
 }) => (
 	<div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-4 py-8">
 		<Brand />
-		<main className="flex flex-col gap-4 rounded-card border border-line bg-surface p-6">
+		<main className="flex flex-col gap-4 rounded-dialog border border-line bg-surface p-5 shadow-(--shadow-dialog)">
 			<h1>{title}</h1>
 			{children}
 		</main>
+		<LegalLinks />
 	</div>
 );

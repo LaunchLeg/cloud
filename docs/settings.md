@@ -15,6 +15,7 @@ docker compose up -d
 | `DOMAIN` | required | The address people type, without `https://` |
 | `POSTGRES_PASSWORD` | required | The database's password. Set it before the first start: changing it here later doesn't change it in the database |
 | `CLOUD_VERSION` | the newest | The [version to stay on](maintenance.md#stay-on-one-version) |
+| `CLOUD_NAME` | `LaunchLeg Cloud` | What the [panel calls itself](branding.md#give-it-your-launchers-look) |
 | `LAUNCHER_SCHEME` | any launcher | The [one launcher](branding.md#let-only-one-launcher-connect) that can connect |
 | `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR`, `LOCAL_PORT` | | For running [without a public address](setup.md#without-a-public-address) |
 
@@ -35,10 +36,12 @@ server → Settings**, and give one person their own space on that person's page
 | Setting | Default | What it is |
 | --- | --- | --- |
 | `REGISTRATION` | `invite` | `invite`: only people the owner invites. `open`: [anyone](people.md#let-anyone-join) |
+| `PRIVACY_URL` | none | The address of your privacy policy, shown before someone makes an account. Needed for `open` |
+| `TERMS_URL` | none | The address of your terms, shown the same way |
 | `MAX_ACCOUNTS` | no limit | With `open`, how many accounts there can be. People you add or invite count, but are never refused |
 | `ACCOUNTS_PER_ADDRESS` | `5` | With `open`, how many accounts one address can make in a day. `0` is no limit. See [Behind a proxy](signing-in.md#behind-a-proxy) |
 
-The owner can change the first two in the panel too, under **Manage the server → Settings**. What
+The owner can change `REGISTRATION` and `MAX_ACCOUNTS` in the panel too, under **Manage the server → Settings**. What
 they choose there counts over these.
 
 ## Ways to sign in

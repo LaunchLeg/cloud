@@ -33,6 +33,8 @@ const MESSAGES: Record<string, string> = {
 		"This server takes no new accounts now. Ask its owner for an invitation.",
 	registration_no_provider:
 		"Turn on a way to sign in with an account elsewhere first, in the server's .env file.",
+	registration_no_privacy:
+		"Set PRIVACY_URL first, in the server's .env file: people have to know what happens with their data.",
 	oauth_failed: "The other service didn't answer as it should. Try again.",
 	oauth_cancelled: "Signing in there was cancelled.",
 	oauth_expired: "That took too long or began in another browser. Try again.",

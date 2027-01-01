@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { secureHeaders } from "hono/secure-headers";
+import { brandPage } from "./brand.ts";
 import type { Context } from "./context.ts";
 import { ApiError } from "./errors.ts";
 import { panel } from "./routes/panel.ts";
@@ -38,7 +41,26 @@ export const createApp = (context: Context, web?: string) => {
 	});
 	app.get("/health", (c) => c.text("ok"));
 
+	const { dir } = context.brand;
+	if (dir)
+		app.use(
+			"/brand/*",
+			serveStatic({
+				root: dir,
+				rewriteRequestPath: (path) => path.replace(/^\/brand/, ""),
+				// Their addresses change with them: see brand.ts
+				onFound: (_path, c) =>
+					c.header("Cache-Control", "public, max-age=31536000, immutable"),
+			}),
+		);
+	app.all("/brand/*", (c) => c.notFound());
+
 	if (web) {
+		const page = brandPage(
+			readFileSync(join(web, "index.html"), "utf8"),
+			context.name,
+			context.brand,
+		);
 		app.use(
 			"/assets/*",
 			serveStatic({
@@ -49,14 +71,10 @@ export const createApp = (context: Context, web?: string) => {
 		);
 		app.use("/logo.svg", serveStatic({ root: web }));
 		// The pages are the panel's own to tell apart
-		app.get(
-			"*",
-			serveStatic({
-				root: web,
-				path: "index.html",
-				onFound: (_path, c) => c.header("Cache-Control", "no-cache"),
-			}),
-		);
+		app.get("*", (c) => {
+			c.header("Cache-Control", "no-cache");
+			return c.html(page);
+		});
 	}
 
 	app.onError((err, c) => {

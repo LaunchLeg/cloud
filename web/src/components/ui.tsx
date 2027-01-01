@@ -14,17 +14,23 @@ import {
 } from "react";
 import { Link } from "wouter";
 import { bytes } from "../lib/format.ts";
+import { useSite } from "../lib/site.tsx";
 
+// The classes of the launcher's own button: its themes restyle them by name
 const VARIANTS = {
-	primary: "bg-accent text-white hover:bg-accent-hover",
-	secondary: "bg-tint text-fg hover:bg-tint-hover",
-	danger: "bg-danger text-white hover:bg-danger-hover",
-	ghost: "text-fg-muted hover:bg-tint hover:text-fg",
+	primary:
+		"bg-button-primary not-disabled:hover:bg-button-primary-hover text-button-primary-fg not-disabled:hover:text-button-primary-fg-hover border-button-primary-border",
+	secondary:
+		"bg-button-secondary not-disabled:hover:bg-button-secondary-hover text-button-secondary-fg not-disabled:hover:text-button-secondary-fg-hover border-button-secondary-border",
+	danger:
+		"bg-button-danger not-disabled:hover:bg-button-danger-hover text-button-danger-fg not-disabled:hover:text-button-danger-fg-hover border-button-danger-border",
+	ghost:
+		"bg-button-ghost not-disabled:hover:bg-button-ghost-hover text-button-ghost-fg not-disabled:hover:text-button-ghost-fg-hover border-button-ghost-border",
 };
 
 /** For a link that looks like one. */
 export const buttonStyle = (variant: keyof typeof VARIANTS) =>
-	`inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-control px-3 py-1.5 font-medium transition-colors disabled:opacity-50 [&>svg]:size-4.5 ${VARIANTS[variant]}`;
+	`inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-button border-(length:--button-border-width) px-3.5 py-1.5 type-button transition-[color,background-color,border-color,scale] duration-150 ease-out-quint not-disabled:active:scale-97 disabled:opacity-50 [&>svg]:size-4.5 ${VARIANTS[variant]}`;
 
 export const Button = ({
 	variant = "secondary",
@@ -41,7 +47,7 @@ export const Button = ({
 );
 
 const inputStyle =
-	"min-h-9 w-full rounded-control border border-line-field bg-well px-3 py-1.5 text-fg placeholder:text-fg-subtle";
+	"h-9 w-full rounded-field border border-line-field bg-well px-3 text-[13px] text-fg transition-colors duration-150 ease-out-quint outline-none placeholder:text-fg-faint hover:border-line-hover focus:border-focus/80 focus-visible:ring-2 focus-visible:ring-focus/30";
 
 export const Field = ({
 	label,
@@ -98,7 +104,7 @@ export const Choice = ({
 				{options.map((option) => (
 					<label
 						key={option.value}
-						className="flex cursor-pointer gap-3 rounded-control border border-line-field p-3 transition-colors hover:bg-tint has-checked:border-focus has-checked:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus"
+						className="flex cursor-pointer gap-3 rounded-field border border-line-field p-3 transition-colors hover:bg-tint has-checked:border-focus has-checked:bg-tint"
 					>
 						<input
 							type="radio"
@@ -106,7 +112,7 @@ export const Choice = ({
 							value={option.value}
 							checked={value === option.value}
 							onChange={() => onChange(option.value)}
-							className="mt-0.5 size-4 shrink-0 accent-accent outline-none"
+							className="choice-mark mt-0.5 size-4 shrink-0"
 						/>
 						<span>
 							<span className="block font-medium">{option.title}</span>
@@ -121,6 +127,7 @@ export const Choice = ({
 	);
 };
 
+/** A titled card, as the launcher's settings have them. */
 export const Card = ({
 	title,
 	children,
@@ -130,20 +137,24 @@ export const Card = ({
 	children: ReactNode;
 	actions?: ReactNode;
 }) => (
-	<section className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
+	<section className="flex flex-col gap-1.5">
 		{(title || actions) && (
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				{title && <h2>{title}</h2>}
+			<div className="flex min-h-7 flex-wrap items-end justify-between gap-x-4 gap-y-2 px-0.5 pb-0.5">
+				{title && (
+					<h2 className="type-label text-[13px] text-fg-subtle">{title}</h2>
+				)}
 				{actions}
 			</div>
 		)}
-		{children}
+		<div className="flex flex-col gap-4 rounded-card border border-line bg-surface p-4 shadow-(--shadow-card)">
+			{children}
+		</div>
 	</section>
 );
 
 /** Rows of a card, with a line between them. */
 export const Rows = ({ children }: { children: ReactNode }) => (
-	<ul className="-my-3 divide-y divide-line">{children}</ul>
+	<ul className="-my-3 divide-y divide-line-soft">{children}</ul>
 );
 
 export const Row = ({
@@ -185,7 +196,7 @@ export const Waiting = ({ error }: { error?: unknown }) =>
 export const LinkToCopy = ({ url, hint }: { url: string; hint: string }) => {
 	const [copied, setCopied] = useState(false);
 	return (
-		<div className="flex flex-col gap-2 rounded-control border border-line-field bg-well p-3">
+		<div className="flex flex-col gap-2 rounded-field border border-line-field bg-well p-3">
 			<div className="flex items-start gap-2">
 				<code className="min-w-0 flex-1 py-1.5 wrap-anywhere whitespace-pre-wrap text-highlight select-all">
 					{url}
@@ -238,7 +249,7 @@ export const Confirm = ({
 			ref={dialog}
 			aria-labelledby={titleId}
 			onClose={onClose}
-			className="m-auto w-full max-w-md rounded-card border border-line-field bg-raised p-5 text-fg backdrop:bg-black/60 max-sm:max-w-[calc(100%-2rem)]"
+			className="m-auto w-full max-w-md rounded-dialog border border-line-field bg-surface p-4 text-fg shadow-(--shadow-dialog) max-sm:max-w-[calc(100%-2rem)]"
 		>
 			<form
 				className="flex flex-col gap-4"
@@ -247,7 +258,12 @@ export const Confirm = ({
 					onConfirm();
 				}}
 			>
-				<h2 id={titleId}>{title}</h2>
+				<h2
+					id={titleId}
+					className="type-heading text-lg leading-6 text-fg-strong"
+				>
+					{title}
+				</h2>
 				<div className="flex flex-col gap-3 text-fg-muted">{children}</div>
 				<Problem>{error}</Problem>
 				<div className="flex justify-end gap-2">
@@ -274,9 +290,10 @@ export const PageTitle = ({
 	/** The page this one is below */
 	back?: { to: string; label: string };
 }) => {
+	const { name } = useSite();
 	useEffect(() => {
-		document.title = `${children} - LaunchLeg Cloud`;
-	}, [children]);
+		document.title = `${children} - ${name}`;
+	}, [children, name]);
 	return (
 		<div className="flex flex-col gap-1">
 			{back && (
@@ -304,7 +321,7 @@ export const Badge = ({
 	danger?: boolean;
 }) => (
 	<span
-		className={`rounded-control bg-tint px-2 py-0.5 text-xs font-medium ${danger ? "text-danger-fg" : "text-fg-muted"}`}
+		className={`rounded-chip bg-tint-strong px-2 py-0.5 text-xs font-medium ${danger ? "text-danger-fg" : "text-fg-muted"}`}
 	>
 		{children}
 	</span>
@@ -322,9 +339,11 @@ export const Stat = ({
 	label: string;
 	children: ReactNode;
 }) => (
-	<div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4">
+	<div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4 shadow-(--shadow-card)">
 		<dt className="text-fg-subtle">{label}</dt>
-		<dd className="text-lg font-medium tabular-nums">{children}</dd>
+		<dd className="text-lg font-medium text-fg-strong tabular-nums">
+			{children}
+		</dd>
 	</div>
 );
 
@@ -355,10 +374,10 @@ export const Usage = ({
 				aria-valuemax={total}
 				aria-valuenow={Math.min(used, total)}
 				aria-valuetext={`${bytes(used)} of ${bytes(total)}`}
-				className="h-2 overflow-hidden rounded-full bg-tint-hover"
+				className="h-1.5 overflow-hidden rounded-progress bg-track"
 			>
 				<div
-					className={`h-full ${share > 90 ? "bg-danger-hover" : "bg-focus"}`}
+					className={`h-full rounded-progress ${share > 90 ? "bg-danger-400" : "bg-progress"}`}
 					style={{ width: `${share}%` }}
 				/>
 			</div>

@@ -17,6 +17,7 @@ import {
 } from "../../components/ui.tsx";
 import { api, read, useAction, useLoaded } from "../../lib/api.ts";
 import { bytes, inGb, mbOf } from "../../lib/format.ts";
+import { useSite } from "../../lib/site.tsx";
 
 const load = () => read(api.admin.settings.$get());
 type Settings = Awaited<ReturnType<typeof load>>;
@@ -43,9 +44,14 @@ const SpaceField = ({
 );
 
 /** What is sent to the new person, ready to paste into a chat. */
-const messageOf = (origin: string, username: string, secret: string) =>
+const messageOf = (
+	server: string,
+	origin: string,
+	username: string,
+	secret: string,
+) =>
 	[
-		"Your LaunchLeg Cloud account is ready.",
+		`Your ${server} account is ready.`,
 		`Address: ${origin}`,
 		`Username: ${username}`,
 		secret,
@@ -66,6 +72,7 @@ const CreateAccount = ({
 	settings: Settings;
 	onMade: (made: Made) => void;
 }) => {
+	const server = useSite().name;
 	const [name, setName] = useState<Name>({ username: "", displayName: "" });
 	const [quota, setQuota] = useState("");
 	const [way, setWay] = useState(passwords ? "password" : "link");
@@ -93,6 +100,7 @@ const CreateAccount = ({
 						id,
 						username,
 						message: messageOf(
+							server,
 							origin,
 							username,
 							url

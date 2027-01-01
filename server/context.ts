@@ -1,4 +1,5 @@
 import type { Registration } from "../shared/schemas.ts";
+import { type Brand, readBrand } from "./brand.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db/index.ts";
 import { openProviders, type Provider } from "./oauth.ts";
@@ -11,6 +12,11 @@ export interface Context {
 	storage: Storage;
 	/** The address people open, without a slash at its end */
 	origin: string;
+	/** What the panel calls itself, and its look */
+	name: string;
+	brand: Brand;
+	privacyUrl: string | null;
+	termsUrl: string | null;
 	/** The links of the only launcher that may connect; null: any may */
 	scheme: string | null;
 	limits: Limits;
@@ -30,6 +36,10 @@ export const contextOf = (
 	db,
 	storage,
 	origin: config.PUBLIC_URL.origin,
+	name: config.CLOUD_NAME,
+	brand: readBrand(config.BRAND_DIR),
+	privacyUrl: config.PRIVACY_URL,
+	termsUrl: config.TERMS_URL,
 	scheme: config.LAUNCHER_SCHEME ?? null,
 	limits: {
 		quota: config.QUOTA_MB,

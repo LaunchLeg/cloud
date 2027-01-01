@@ -11,6 +11,9 @@ yarn dev        # the server, on port 8790; prints the owner's link
 yarn dev:web    # the panel, on http://localhost:5174
 ```
 
+The panel there has LaunchLeg's look: a [brand's](branding.md) is only in what
+`yarn build` and `yarn start` serve.
+
 Run both, in two terminals. The data is in `data/dev`: delete that folder to start over.
 
 To run the real containers from your copy, save `.env.example` as `.env`, fill it in, and
@@ -44,7 +47,7 @@ Edit `server/db/schema.ts`, run `yarn db:generate`, and commit the migration it 
 | `server/storage/` | Where files are kept: `local`, `s3` |
 | `server/db/` | The database's schema and migrations |
 | `shared/` | What requests may hold, checked on both sides |
-| `web/` | The panel, in React |
+| `web/` | The panel, in React. `web/src/theme.css` is the launcher's look, copied from its `src/app.css`: when variables are added there, bring them over |
 | `test/` | The tests |
 
 ## Release it

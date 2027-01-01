@@ -1,0 +1,417 @@
+/*
+ * The launcher's look: its variables with their defaults, and what its themes
+ * count on (the type-* utilities and .choice-mark). Copied from the launcher's
+ * src/app.css, so that a launcher's theme fits the panel too: take changes over
+ * from there, don't make them here. The panel doesn't use all of them.
+ */
+
+@theme static {
+	/* --- Fonts -------------------------------------------------------- */
+	--font-body: "Roboto", sans-serif;
+	/* Headings and buttons; see the type-* utilities */
+	--font-display: var(--font-body);
+	--font-mono: "Roboto Mono", monospace;
+	--default-font-family: var(--font-body);
+
+	/* --- Backgrounds -------------------------------------------------- */
+	/* The page, the cards and dialogs on it, the controls and menus on
+	   those, and the strongest edge (scrollbars). Each step is a clear lift
+	   from the one under it; the sidebar sits a shade below the page */
+	--color-canvas: #0a0f1c;
+	--color-surface: #131b2d;
+	--color-raised: #1b2539;
+	--color-edge: #2a3650;
+	/* The recessed well behind text fields, selects and read-only values */
+	--color-well: color-mix(in oklab, var(--color-canvas) 70%, transparent);
+	--color-sidebar: color-mix(in oklab, var(--color-canvas) 80%, #000);
+	/* Keeps a QR code scannable: stays light in every theme */
+	--color-qr: #fff;
+
+	/* --- Text, strongest to faintest --------------------------------- */
+	--color-fg-strong: #fff;
+	--color-fg: #eef1f8;
+	--color-fg-soft: #d6dcea;
+	--color-fg-muted: #b0bad0;
+	--color-fg-subtle: #8f9bb6;
+	--color-fg-faint: #808daa;
+	/* Text and icons on a filled accent or danger control */
+	--color-on-accent: #fff;
+
+	/* --- Hairlines ---------------------------------------------------- */
+	/* Rows inside a card */
+	--color-line-soft: rgb(255 255 255 / 6%);
+	/* Cards, sidebars, page dividers */
+	--color-line: rgb(255 255 255 / 8%);
+	/* Fields, menus, dialogs */
+	--color-line-field: rgb(255 255 255 / 10%);
+	/* Controls floating on artwork, floating bars */
+	--color-line-overlay: rgb(255 255 255 / 12%);
+	/* A hovered card */
+	--color-line-strong: rgb(255 255 255 / 14%);
+	/* A hovered field or overlay control */
+	--color-line-hover: rgb(255 255 255 / 18%);
+	/* A hovered app card */
+	--color-line-bright: rgb(255 255 255 / 24%);
+
+	/* --- Tints laid over a background -------------------------------- */
+	--color-tint-faint: rgb(255 255 255 / 3%);
+	/* Hovered rows and links */
+	--color-tint: rgb(255 255 255 / 5%);
+	/* Chips, highlighted options */
+	--color-tint-strong: rgb(255 255 255 / 7%);
+	--color-tint-hover: rgb(255 255 255 / 10%);
+
+	/* --- Accent ------------------------------------------------------- */
+	/* Primary actions and active states: the logo's blues. 500 fills
+	   buttons (white text 5:1 on it); 400, the bright face, marks focus,
+	   progress and the open page */
+	--color-accent-200: #a9c8ff;
+	--color-accent-300: #74a5fb;
+	--color-accent-400: #4689f7;
+	--color-accent-500: #2563eb;
+	--color-accent-600: #1f54c9;
+	--color-accent-700: #1a45a3;
+	/* Keyboard focus rings and focused fields */
+	--color-focus: var(--color-accent-400);
+	/* Text that calls attention: an update, a change not applied yet */
+	--color-highlight: var(--color-accent-200);
+
+	/* --- Status ------------------------------------------------------- */
+	/* Actions that stop or remove something, muted to the accent's
+	   saturation */
+	--color-danger-400: #c95962;
+	--color-danger-500: #b3434d;
+	/* Error text */
+	--color-danger-fg: oklch(80.8% 0.114 19.571);
+	--color-warning: oklch(87.9% 0.169 91.605);
+
+	/* --- Progress ----------------------------------------------------- */
+	--color-progress: var(--color-accent-400);
+	--color-track: rgb(255 255 255 / 8%);
+	--color-spinner: var(--color-accent-300);
+	--color-spinner-track: rgb(255 255 255 / 10%);
+
+	/* --- Charts ------------------------------------------------------- */
+	/* The Downloads page's speed charts: two series each, told apart by
+	   hue for every kind of colour vision on the dark surfaces (checked
+	   with the dataviz palette validator against all three themes) */
+	--color-chart-1: #4f8cf5;
+	--color-chart-2: #d4892a;
+	/* The chart's grid and the hover line */
+	--color-chart-grid: rgb(255 255 255 / 6%);
+	--color-chart-cursor: rgb(255 255 255 / 25%);
+
+	/* --- Shadows ------------------------------------------------------ */
+	/* Used as shadow-(--shadow-...), so a theme's value reaches them. To drop
+	   one, use 0 0 #0000, not none: these join a box-shadow list. */
+	--color-drop: #000;
+	/* Controls on the artwork: overlay buttons, the main action */
+	--shadow-overlay:
+		0 10px 15px -3px color-mix(in oklab, var(--color-drop) 30%, transparent),
+		0 4px 6px -4px color-mix(in oklab, var(--color-drop) 30%, transparent);
+	--shadow-hero: var(--shadow-overlay);
+	--shadow-dialog: 0 25px 50px -12px
+		color-mix(in oklab, var(--color-drop) 50%, transparent);
+	--shadow-menu:
+		0 20px 25px -5px color-mix(in oklab, var(--color-drop) 50%, transparent),
+		0 8px 10px -6px color-mix(in oklab, var(--color-drop) 50%, transparent);
+	/* Bars floating over a page, like unapplied settings */
+	--shadow-float:
+		0 20px 25px -5px color-mix(in oklab, var(--color-drop) 40%, transparent),
+		0 8px 10px -6px color-mix(in oklab, var(--color-drop) 40%, transparent);
+	--shadow-thumb:
+		0 1px 3px 0 color-mix(in oklab, var(--color-drop) 30%, transparent),
+		0 1px 2px -1px color-mix(in oklab, var(--color-drop) 30%, transparent);
+	/* Settings cards, notices and the hero: a faint top highlight and a soft
+	   drop, so a card reads as lifted off the page */
+	--shadow-card:
+		inset 0 1px 0 0 rgb(255 255 255 / 3%),
+		0 1px 2px 0 color-mix(in oklab, var(--color-drop) 25%, transparent);
+
+	/* --- Buttons ------------------------------------------------------ */
+	--color-button-primary: var(--color-accent-500);
+	--color-button-primary-hover: #2f6de6;
+	--color-button-primary-fg: var(--color-on-accent);
+	--color-button-primary-fg-hover: var(--color-on-accent);
+	--color-button-primary-border: var(--color-line-overlay);
+
+	--color-button-secondary: var(--color-tint-strong);
+	--color-button-secondary-hover: var(--color-tint-hover);
+	--color-button-secondary-fg: var(--color-fg-soft);
+	--color-button-secondary-fg-hover: var(--color-fg-strong);
+	--color-button-secondary-border: var(--color-line-overlay);
+
+	--color-button-danger: var(--color-danger-500);
+	--color-button-danger-hover: #c04f59;
+	--color-button-danger-fg: var(--color-on-accent);
+	--color-button-danger-fg-hover: var(--color-on-accent);
+	--color-button-danger-border: var(--color-line-overlay);
+	/* Fills a button that has to be held down, like Stop */
+	--color-button-hold: rgb(0 0 0 / 25%);
+
+	/* Looks like secondary until hovered */
+	--color-button-destructive: var(--color-button-secondary);
+	--color-button-destructive-hover: color-mix(
+		in oklab,
+		oklch(63.7% 0.237 25.331) 15%,
+		transparent
+	);
+	--color-button-destructive-fg: var(--color-button-secondary-fg);
+	--color-button-destructive-fg-hover: oklch(88.5% 0.062 18.334);
+	--color-button-destructive-border: var(--color-button-secondary-border);
+
+	--color-button-ghost: transparent;
+	--color-button-ghost-hover: var(--color-tint-strong);
+	--color-button-ghost-fg: var(--color-fg-subtle);
+	--color-button-ghost-fg-hover: var(--color-fg);
+	--color-button-ghost-border: transparent;
+
+	/* --- Navigation --------------------------------------------------- */
+	--color-nav-hover: var(--color-tint);
+	--color-nav-active: var(--color-tint-strong);
+	--color-nav-marker: var(--color-accent-400);
+
+	/* --- Browse ------------------------------------------------------- */
+	/* The letters of the jump index: with games, without, and the one the
+	   list is at */
+	--color-index: var(--color-fg-muted);
+	--color-index-empty: color-mix(
+		in oklab,
+		var(--color-fg-faint) 45%,
+		transparent
+	);
+	--color-index-active: var(--color-nav-marker);
+	/* Behind the part of a name a search found */
+	--color-match: color-mix(in oklab, var(--color-accent-500) 45%, transparent);
+
+	/* --- Switch ------------------------------------------------------- */
+	--color-switch-on: var(--color-accent-500);
+	--color-switch-off: rgb(255 255 255 / 12%);
+	--color-switch-off-hover: rgb(255 255 255 / 18%);
+	--color-switch-thumb-on: #fff;
+	--color-switch-thumb-off: oklch(87.2% 0.01 258.338);
+
+	/* --- Scrollbar ---------------------------------------------------- */
+	--color-scrollbar: var(--color-edge);
+	--color-scrollbar-hover: #3a4a6e;
+
+	/* --- Corner radii ------------------------------------------------- */
+	/* The scale: override these three to reshape everything at once */
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
+	--radius-lg: 0.5rem;
+	--radius-pill: 9999px;
+	/* One per element, to reshape a single one */
+	--radius-button: var(--radius-md);
+	/* Icon buttons and the logo link floating on the artwork */
+	--radius-icon-button: var(--radius-lg);
+	/* Text fields, selects, path pickers, read-only values */
+	--radius-field: var(--radius-md);
+	--radius-switch: var(--radius-pill);
+	--radius-switch-thumb: var(--radius-pill);
+	/* A select's open list and its options */
+	--radius-menu: var(--radius-md);
+	--radius-menu-item: var(--radius-sm);
+	--radius-dialog: var(--radius-lg);
+	/* Settings cards, notices, mod tiles, floating bars */
+	--radius-card: var(--radius-lg);
+	/* Boxes inside a dialog or card, like a registry preview */
+	--radius-inset: var(--radius-md);
+	/* The instance page's bottom area and its download card */
+	--radius-dock: 0;
+	--radius-progress-card: var(--radius-lg);
+	--radius-progress: var(--radius-pill);
+	/* The speed charts' tooltip on the Downloads page */
+	--radius-tooltip: var(--radius-md);
+	/* Sidebar links and settings tabs, and the bar marking the open one */
+	--radius-nav-item: var(--radius-lg);
+	--radius-nav-marker: var(--radius-pill);
+	/* Game cards on the Library and Browse pages */
+	--radius-app-card: var(--radius-lg);
+	/* Their shape: every card image is cropped to it (aspect-app-card) */
+	--aspect-app-card: 467 / 181;
+	/* The last played game at the top of the Library page */
+	--radius-hero: var(--radius-card);
+	/* A letter of Browse's jump index */
+	--radius-index: var(--radius-sm);
+	/* App logos in sidebars */
+	--radius-logo: var(--radius-md);
+	/* Startup parameter chips */
+	--radius-chip: var(--radius-sm);
+	/* A game's tags on its page */
+	--radius-tag: var(--radius-pill);
+	/* Small status dots */
+	--radius-dot: var(--radius-pill);
+	--radius-scrollbar: var(--radius-pill);
+
+	/* The one easing curve for every transition */
+	--ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+	/* --- Entrances ---------------------------------------------------- */
+	/* Nothing appears from nothing: each starts slightly smaller or lower
+	   and fades in, fast and decelerating. Dialogs stay centred; a select's
+	   list grows from the field (its transform-origin is set when placed) */
+	--animate-dialog-in: dialog-in 200ms var(--ease-out-quint);
+	--animate-menu-in: menu-in 150ms var(--ease-out-quint);
+	/* Bars and cards that come up from below, like unapplied settings */
+	--animate-rise-in: rise-in 200ms var(--ease-out-quint);
+	--animate-backdrop-in: backdrop-in 200ms var(--ease-out-quint);
+
+	/* A progress bar that can't say how far it is, and the light that passes
+	   over one that may stand still for a while */
+	--animate-progress-unknown: progress-unknown 1.4s ease-in-out infinite;
+	--animate-progress-busy: progress-busy 1.6s linear infinite;
+
+	@keyframes progress-unknown {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(250%);
+		}
+	}
+
+	@keyframes progress-busy {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(100%);
+		}
+	}
+
+	@keyframes dialog-in {
+		from {
+			opacity: 0;
+			scale: 0.97;
+			translate: 0 4px;
+		}
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			scale: 0.97;
+		}
+	}
+
+	@keyframes rise-in {
+		from {
+			opacity: 0;
+			translate: 0 8px;
+		}
+	}
+
+	@keyframes backdrop-in {
+		from {
+			opacity: 0;
+		}
+	}
+}
+
+@layer base {
+	:root {
+		color-scheme: dark;
+
+		/* --- Type roles (the type-* utilities) ------------------------ */
+		--button-font: var(--font-body);
+		--button-weight: 500;
+		--button-case: none;
+		--button-tracking: normal;
+		/* 0 draws no edge; large buttons (the main action) have their own */
+		--button-border-width: 0px;
+		--button-lg-border-width: 1px;
+		--button-lg-height: 2.75rem;
+		--button-lg-padding: 1.5rem;
+		--button-lg-text: 15px;
+
+		/* Dialog titles, page titles */
+		--heading-font: var(--font-body);
+		--heading-weight: 500;
+		--heading-case: none;
+		--heading-tracking: normal;
+
+		/* Section headers in settings and dialogs */
+		--label-font: var(--font-body);
+		--label-weight: 500;
+		--label-case: none;
+		--label-tracking: normal;
+
+		/* --- Dialog backdrop ------------------------------------------ */
+		--backdrop-color: var(--color-canvas);
+		--backdrop-opacity: 0.75;
+	}
+}
+
+@utility type-button {
+	font-family: var(--button-font);
+	font-weight: var(--button-weight);
+	text-transform: var(--button-case);
+	letter-spacing: var(--button-tracking);
+}
+
+@utility type-heading {
+	font-family: var(--heading-font);
+	font-weight: var(--heading-weight);
+	text-transform: var(--heading-case);
+	letter-spacing: var(--heading-tracking);
+}
+
+@utility type-label {
+	font-family: var(--label-font);
+	font-weight: var(--label-weight);
+	text-transform: var(--label-case);
+	letter-spacing: var(--label-tracking);
+}
+
+/* A radio button or checkbox drawn by the theme instead of the system, on the
+   input itself. */
+.choice-mark {
+	display: inline-grid;
+	place-content: center;
+	appearance: none;
+	border: 1.5px solid var(--color-fg-faint);
+	border-radius: var(--radius-dot);
+	outline: none;
+	transition:
+		background-color 150ms var(--ease-out-quint),
+		border-color 150ms var(--ease-out-quint);
+}
+
+.choice-mark[type="checkbox"] {
+	border-radius: var(--radius-chip);
+}
+
+.choice-mark::before {
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: var(--radius-dot);
+	background-color: var(--color-button-primary-fg);
+	content: "";
+	scale: 0;
+	transition: scale 150ms var(--ease-out-quint);
+}
+
+.choice-mark[type="checkbox"]::before {
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 0;
+	clip-path: polygon(14% 47%, 4% 58%, 38% 90%, 97% 24%, 86% 13%, 38% 68%);
+}
+
+.choice-mark:is(:checked, [data-checked]) {
+	border-color: var(--color-button-primary);
+	background-color: var(--color-button-primary);
+}
+
+.choice-mark:is(:checked, [data-checked])::before {
+	scale: 1;
+}
+
+/* Focus is on all of what is chosen, not on its mark. Inside its edge, as
+   rows are in cards that cut off what is around them. */
+:is(label, div):has(> .choice-mark:focus-visible) {
+	border-radius: var(--radius-field);
+	outline: 2px solid var(--color-focus);
+	outline-offset: -2px;
+}

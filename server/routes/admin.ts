@@ -262,6 +262,8 @@ export const admin = (context: Context) => {
 					const { registration } = c.req.valid("json");
 					if (registration === "open" && !signIn.providers.length)
 						throw new ApiError(400, "registration_no_provider");
+					if (registration === "open" && !context.privacyUrl)
+						throw new ApiError(400, "registration_no_privacy");
 					await saveRegistration(
 						db,
 						registration === context.registration ? null : registration,
