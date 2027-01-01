@@ -29,6 +29,7 @@ export const DAY = 24 * HOUR;
 export const LINK_LIFE = DAY;
 export const PANEL_LINK_LIFE = 2 * MINUTE;
 export const CODE_LIFE = 5 * MINUTE;
+export const SIGNUP_LIFE = 30 * MINUTE;
 export const SESSION_LIFE = 30 * DAY;
 
 export const after = (ms: number) => new Date(Date.now() + ms);

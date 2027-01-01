@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { MAX_BACKUP_MB } from "../shared/schemas.ts";
+import { MAX_BACKUP_MB, registrationSchema } from "../shared/schemas.ts";
 
 const MB = 1024 * 1024;
 
@@ -41,8 +41,8 @@ const settings = z.object({
 		`must be ${MAX_BACKUP_MB} at most`,
 	),
 	KEEP_BACKUPS: z.coerce.number().int().positive().default(10),
-	// Only by invitation for now
-	REGISTRATION: z.literal("invite").default("invite"),
+	// The owner can change it in the panel
+	REGISTRATION: registrationSchema.default("invite"),
 	STORAGE: z.enum(["local", "s3"]).default("local"),
 	PASSWORDS: z.stringbool().default(false),
 	DISCORD_CLIENT_ID: z.string().optional(),
@@ -80,6 +80,17 @@ const base = settings.superRefine((config, context) => {
 	}
 	need("OIDC_ISSUER", "OIDC_CLIENT_ID");
 	need("OIDC_CLIENT_ID", "OIDC_ISSUER");
+	// A forgotten password can't be replaced without the owner, so it isn't
+	// enough for people they don't know
+	if (
+		config.REGISTRATION === "open" &&
+		!SIGN_IN.some((name) => config[`${name}_CLIENT_ID`])
+	)
+		context.addIssue({
+			code: "custom",
+			path: ["REGISTRATION"],
+			message: `open needs a way to sign in with an account elsewhere: ${SIGN_IN.join(", ")}`,
+		});
 });
 
 const s3 = z.object({

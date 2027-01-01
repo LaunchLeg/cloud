@@ -10,6 +10,7 @@ import type { Provider } from "../server/oauth.ts";
 import { challengeOf } from "../server/services/tokens.ts";
 import { createInvite, ownerInvite } from "../server/services/users.ts";
 import { localStorage } from "../server/storage/local.ts";
+import type { Registration } from "../shared/schemas.ts";
 
 export const ORIGIN = "https://cloud.test";
 export const MB = 1024 * 1024;
@@ -35,7 +36,11 @@ const testDb = async (): Promise<{ db: Db; close: () => Promise<unknown> }> => {
 	};
 };
 
-export const startServer = async (limits = {}, providers: Provider[] = []) => {
+export const startServer = async (
+	limits = {},
+	providers: Provider[] = [],
+	registration: Registration = "invite",
+) => {
 	const { db, close } = await testDb();
 	const dir = await mkdtemp(join(tmpdir(), "launchleg-cloud-"));
 	const storage = await localStorage(dir);
@@ -44,6 +49,7 @@ export const startServer = async (limits = {}, providers: Provider[] = []) => {
 		storage,
 		origin: ORIGIN,
 		limits: { quota: 10 * MB, maxBackup: 5 * MB, keep: 3, ...limits },
+		registration,
 		signIn: { passwords: true, providers },
 	});
 
@@ -155,6 +161,20 @@ export const startServer = async (limits = {}, providers: Provider[] = []) => {
 	};
 };
 
+type Browser = ReturnType<Awaited<ReturnType<typeof startServer>>["browser"]>;
+
+/** Goes to the provider and back; where the browser ends up. */
+export const travel = async (page: Browser, path: string, to = "/account") => {
+	const started = await page("POST", path, { to });
+	const { url } = (await started.json()) as { url: string };
+	const sent = await fetch(url, { redirect: "manual" });
+	const back = new URL(sent.headers.get("Location") as string);
+	if (back.origin !== ORIGIN) throw new Error(`Sent to ${back.origin}`);
+	const callback = back.pathname.replace("/api/panel", "") + back.search;
+	const response = await page("GET", callback);
+	if (response.status !== 302) throw new Error(await response.text());
+	return { at: response.headers.get("Location"), callback };
+};
 export const sha256 = (content: Buffer) =>
 	createHash("sha256").update(content).digest("hex");
 

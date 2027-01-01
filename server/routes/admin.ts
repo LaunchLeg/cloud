@@ -7,6 +7,7 @@ import {
 	INVITE_DAYS,
 	limitsSchema,
 	quotaMbSchema,
+	registrationSchema,
 	usernameSchema,
 } from "../../shared/schemas.ts";
 import { type Context, inviteUrl, loginUrl } from "../context.ts";
@@ -31,7 +32,9 @@ import {
 } from "../services/methods.ts";
 import {
 	readLimits,
+	readRegistration,
 	readSettings,
+	saveRegistration,
 	saveSettings,
 } from "../services/settings.ts";
 import { DAY } from "../services/tokens.ts";
@@ -54,7 +57,8 @@ const MB = 1024 * 1024;
 const itemParam = valid("param", z.object({ id: z.uuid(), item: z.uuid() }));
 
 /** What only the owner may do; panel.ts has them signed in before. */
-export const admin = ({ db, storage, origin, limits, signIn }: Context) => {
+export const admin = (context: Context) => {
+	const { db, storage, origin, limits, signIn } = context;
 	const withPasswords = () => {
 		if (!signIn.passwords) throw new ApiError(400, "passwords_off");
 	};
@@ -237,6 +241,7 @@ export const admin = ({ db, storage, origin, limits, signIn }: Context) => {
 					own: await readSettings(db),
 					defaults: limits,
 					limits: await readLimits(db, limits),
+					registration: await readRegistration(db, context),
 					origin,
 					storage: storage.kind,
 					passwords: signIn.passwords,
@@ -248,6 +253,20 @@ export const admin = ({ db, storage, origin, limits, signIn }: Context) => {
 				await saveSettings(db, c.req.valid("json"));
 				return c.body(null, 204);
 			})
+			.put(
+				"/settings/registration",
+				valid("json", z.object({ registration: registrationSchema })),
+				async (c) => {
+					const { registration } = c.req.valid("json");
+					if (registration === "open" && !signIn.providers.length)
+						throw new ApiError(400, "registration_no_provider");
+					await saveRegistration(
+						db,
+						registration === context.registration ? null : registration,
+					);
+					return c.body(null, 204);
+				},
+			)
 			.route("/users", users)
 			.route("/invites", invites)
 	);

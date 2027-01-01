@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import {
 	Button,
 	Card,
+	Choice,
 	Field,
 	PageTitle,
 	Problem,
@@ -105,6 +106,51 @@ const Limits = ({
 	);
 };
 
+const Registration = ({
+	settings: { registration, providers },
+	onSaved,
+}: {
+	settings: Settings;
+	onSaved: () => Promise<unknown>;
+}) => {
+	const { busy, error, run } = useAction();
+	return (
+		<Card title="New accounts">
+			<fieldset disabled={busy}>
+				<Choice
+					label="Who can make an account"
+					value={registration}
+					onChange={(value) =>
+						run(async () => {
+							await read(
+								api.admin.settings.registration.$put({
+									json: { registration: value === "open" ? "open" : "invite" },
+								}),
+							);
+							await onSaved();
+						})
+					}
+					options={[
+						{
+							value: "invite",
+							title: "Only people you invite",
+							text: "You add them, or send them an invitation.",
+						},
+						{
+							value: "open",
+							title: "Anyone",
+							text: providers.length
+								? "They sign in with an account elsewhere and choose a username. Invitations still work."
+								: "Needs a way to sign in with an account elsewhere, set in the server's .env file.",
+						},
+					]}
+				/>
+			</fieldset>
+			<Problem>{error}</Problem>
+		</Card>
+	);
+};
+
 const Fixed = ({ title, children }: { title: string; children: ReactNode }) => (
 	<Row title={title}>{children}</Row>
 );
@@ -123,6 +169,7 @@ export const SettingsPage = () => {
 						settings={data}
 						onSaved={() => Promise.all([reload(), refresh()])}
 					/>
+					<Registration settings={data} onSaved={reload} />
 					<Card title="Set on the server">
 						<p className="text-fg-muted">
 							These have secrets or need a restart, so they are only changed in
@@ -137,7 +184,6 @@ export const SettingsPage = () => {
 							<Fixed title="Accounts elsewhere">
 								{data.providers.map(({ name }) => name).join(", ") || "None"}
 							</Fixed>
-							<Fixed title="New accounts">Only by invitation</Fixed>
 						</Rows>
 					</Card>
 				</>

@@ -44,8 +44,14 @@ import {
 	setPassword,
 	unlinkIdentity,
 } from "../services/methods.ts";
-import { readLimits } from "../services/settings.ts";
-import { SESSION_LIFE } from "../services/tokens.ts";
+import { readLimits, readRegistration } from "../services/settings.ts";
+import {
+	cancelSignup,
+	finishSignup,
+	readSignup,
+	startSignup,
+} from "../services/signups.ts";
+import { SESSION_LIFE, SIGNUP_LIFE } from "../services/tokens.ts";
 import {
 	createSignInCode,
 	deleteMember,
@@ -100,6 +106,10 @@ export const panel = (context: Context) => {
 	const remember = (c: HonoContext, token: string) =>
 		setCookie(c, cookie, token, { ...options, maxAge: SESSION_LIFE / 1000 });
 
+	// Who came from a provider and has yet to choose a username
+	const signupCookie = secure ? "__Host-signup" : "signup";
+	const isOpen = async () => (await readRegistration(db, context)) === "open";
+
 	const oauth = trips(origin, signIn.providers);
 	const withPasswords = createMiddleware(async (_c, next) => {
 		if (!signIn.passwords) throw new ApiError(404, "not_found");
@@ -148,12 +158,32 @@ export const panel = (context: Context) => {
 					return c.body(null, 204);
 				},
 			)
-			.get("/sign-in", (c) =>
-				c.json({
+			.get("/sign-in", async (c) => {
+				const open = await isOpen();
+				const token = getCookie(c, signupCookie);
+				return c.json({
 					passwords: signIn.passwords,
 					providers: signIn.providers.map(({ id, name }) => ({ id, name })),
-				}),
-			)
+					/** Whether anyone can make an account */
+					open,
+					signup: (open && token && (await readSignup(db, token))) || null,
+				});
+			})
+			.post("/signup", valid("json", nameSchema), async (c) => {
+				if (!(await isOpen())) throw new ApiError(403, "registration_closed");
+				const token = getCookie(c, signupCookie);
+				if (!token) throw new ApiError(410, "signup_expired");
+				const user = await finishSignup(db, token, c.req.valid("json"));
+				deleteCookie(c, signupCookie, options);
+				remember(c, await startSession(db, user.id));
+				return c.body(null, 204);
+			})
+			.delete("/signup", async (c) => {
+				const token = getCookie(c, signupCookie);
+				if (token) await cancelSignup(db, token);
+				deleteCookie(c, signupCookie, options);
+				return c.body(null, 204);
+			})
 			.post(
 				"/login/password",
 				withPasswords,
@@ -188,7 +218,16 @@ export const panel = (context: Context) => {
 				return oauth.finish(c, id, async (identity, userId) => {
 					if (!userId) {
 						const found = await findIdentity(db, id, identity);
-						remember(c, await startSession(db, found));
+						if (found) {
+							remember(c, await startSession(db, found));
+							return;
+						}
+						if (!(await isOpen())) throw new ApiError(404, "identity_unknown");
+						// The sign-in page then asks for a username
+						setCookie(c, signupCookie, await startSignup(db, id, identity), {
+							...options,
+							maxAge: SIGNUP_LIFE / 1000,
+						});
 						return;
 					}
 					// Signed out, or as someone else, since

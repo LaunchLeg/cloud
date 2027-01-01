@@ -84,6 +84,11 @@ export const limitsSchema = z.object({
 });
 export type LimitChange = z.infer<typeof limitsSchema>;
 
+/** Who can make an account: those the owner invites, or anyone. */
+export const REGISTRATIONS = ["invite", "open"] as const;
+export const registrationSchema = z.enum(REGISTRATIONS);
+export type Registration = z.infer<typeof registrationSchema>;
+
 /** What a launcher may do. A new feature is a new scope, asked for anew. */
 export const SCOPES = ["profile", "data", "saves"] as const;
 export const scopeSchema = z.enum(SCOPES);

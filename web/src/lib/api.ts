@@ -23,6 +23,11 @@ const MESSAGES: Record<string, string> = {
 	identity_unknown:
 		"No account here is linked to that one. Sign in another way, then link it under Account.",
 	identity_taken: "That account is already linked to someone here.",
+	signup_expired: "That took too long. Sign in with that account again.",
+	registration_closed:
+		"This server takes no new accounts now. Ask its owner for an invitation.",
+	registration_no_provider:
+		"Turn on a way to sign in with an account elsewhere first, in the server's .env file.",
 	oauth_failed: "The other service didn't answer as it should. Try again.",
 	oauth_cancelled: "Signing in there was cancelled.",
 	oauth_expired: "That took too long or began in another browser. Try again.",

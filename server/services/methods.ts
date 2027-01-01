@@ -265,7 +265,7 @@ export const linkIdentity = async (
 		});
 };
 
-/** Whose account it is linked to; nobody's makes no account. */
+/** Whose account it is linked to; undefined when it is nobody's. */
 export const findIdentity = async (
 	db: Db,
 	provider: string,
@@ -278,6 +278,5 @@ export const findIdentity = async (
 			and(eq(identities.provider, provider), eq(identities.subject, subject)),
 		)
 		.returning({ userId: identities.userId });
-	if (!found) throw new ApiError(404, "identity_unknown");
-	return found.userId;
+	return found?.userId;
 };

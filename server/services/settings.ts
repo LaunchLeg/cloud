@@ -1,4 +1,4 @@
-import type { LimitChange } from "../../shared/schemas.ts";
+import type { LimitChange, Registration } from "../../shared/schemas.ts";
 import type { Db } from "../db/index.ts";
 import { settings } from "../db/schema.ts";
 import type { BackupLimits } from "./backups.ts";
@@ -30,6 +30,35 @@ export const readLimits = async (
 		maxBackup: own.maxBackup ?? defaults.maxBackup,
 		keep: own.keep ?? defaults.keep,
 	};
+};
+
+/** Who can make an account now. Open needs a provider, which may be gone since. */
+export const readRegistration = async (
+	db: Db,
+	{
+		registration,
+		signIn,
+	}: {
+		registration: Registration;
+		signIn: { providers: readonly unknown[] };
+	},
+): Promise<Registration> => {
+	if (!signIn.providers.length) return "invite";
+	const [row] = await db
+		.select({ registration: settings.registration })
+		.from(settings);
+	return row?.registration ?? registration;
+};
+
+/** Null: what the environment says. */
+export const saveRegistration = async (
+	db: Db,
+	registration: Registration | null,
+) => {
+	await db
+		.insert(settings)
+		.values({ id: ROW, registration })
+		.onConflictDoUpdate({ target: settings.id, set: { registration } });
 };
 
 const MB = 1024 * 1024;

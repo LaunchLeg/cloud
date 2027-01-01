@@ -116,12 +116,23 @@ export const identities = pgTable(
 	],
 );
 
-/** The owner's own limits, in one row; null is the environment's. */
+/** People from elsewhere who have yet to choose a username; deleted once they did. */
+export const signups = pgTable("signups", {
+	id: uuid().primaryKey().defaultRandom(),
+	tokenHash: text("token_hash").notNull().unique(),
+	provider: text().notNull(),
+	subject: text().notNull(),
+	name: text().notNull(),
+	expiresAt: at("expires_at").notNull(),
+});
+
+/** The owner's own settings, in one row; null is the environment's. */
 export const settings = pgTable("settings", {
 	id: integer().primaryKey(),
 	quotaBytes: bigint("quota_bytes", { mode: "number" }),
 	maxBackupBytes: bigint("max_backup_bytes", { mode: "number" }),
 	keepBackups: integer("keep_backups"),
+	registration: text({ enum: ["invite", "open"] }),
 });
 
 /** Passwords tried lately, by username and by address. */

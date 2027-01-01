@@ -8,6 +8,7 @@ import {
 	loginLinks,
 	passwords,
 	sessions,
+	signups,
 	users,
 } from "../db/schema.ts";
 import { ApiError } from "../errors.ts";
@@ -186,5 +187,6 @@ export const forgetExpired = async (db: Db) => {
 	await db.delete(sessions).where(lt(sessions.expiresAt, now));
 	await db.delete(loginLinks).where(lt(loginLinks.expiresAt, now));
 	await db.delete(connectCodes).where(lt(connectCodes.expiresAt, now));
+	await db.delete(signups).where(lt(signups.expiresAt, now));
 	await db.delete(attempts).where(lt(attempts.resetAt, now));
 };

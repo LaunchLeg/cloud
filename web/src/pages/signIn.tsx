@@ -95,7 +95,7 @@ const CodeForm = ({ onTry }: { onTry: () => void }) => {
 const ProviderButtons = ({
 	providers,
 }: {
-	providers: Awaited<ReturnType<typeof loadOffered>>["providers"];
+	providers: Offered["providers"];
 }) => {
 	const { busy, error, run } = useAction();
 	return (
@@ -127,9 +127,73 @@ const ProviderButtons = ({
 	);
 };
 
+type Offered = Awaited<ReturnType<typeof loadOffered>>;
+
+/** Someone new came back from a provider: a username is all that is missing. */
+const SignUp = ({
+	signup,
+	provider,
+	onCancelled,
+}: {
+	signup: NonNullable<Offered["signup"]>;
+	provider: string;
+	onCancelled: () => Promise<unknown>;
+}) => {
+	const { refresh } = useSession();
+	const { busy, error, run } = useAction();
+	const [name, setName] = useState<Name>({
+		username: signup.username,
+		displayName: "",
+	});
+	return (
+		<Centered title="Create your account">
+			<p className="text-fg-muted">
+				You will sign in with{" "}
+				<strong className="font-medium text-fg wrap-anywhere">
+					{signup.name}
+				</strong>{" "}
+				on {provider}.
+			</p>
+			<form
+				className="flex flex-col gap-4"
+				onSubmit={(event) => {
+					event.preventDefault();
+					run(async () => {
+						await read(api.signup.$post({ json: name }));
+						// Stays on this page: a launcher may be waiting on it
+						await refresh();
+					});
+				}}
+			>
+				<NameFields name={name} onChange={setName} />
+				<Problem>{error}</Problem>
+				<Button type="submit" variant="primary" disabled={busy}>
+					Create account
+				</Button>
+			</form>
+			<Button
+				variant="ghost"
+				disabled={busy}
+				onClick={() =>
+					run(async () => {
+						await read(api.signup.$delete());
+						await onCancelled();
+					})
+				}
+			>
+				Sign in another way
+			</Button>
+			<p className="text-fg-subtle">
+				Already have an account here? Sign in to it another way, then link{" "}
+				{provider} under Account.
+			</p>
+		</Centered>
+	);
+};
+
 /** Nobody is signed in, and there is no link. */
 export const SignedOut = () => {
-	const { data: offered, error } = useLoaded(loadOffered);
+	const { data: offered, error, reload } = useLoaded(loadOffered);
 	const [byCode, setByCode] = useState(false);
 	const [problem, setProblem] = useState(arrival.problem);
 	const forget = () => {
@@ -142,7 +206,18 @@ export const SignedOut = () => {
 				<Waiting error={error} />
 			</Centered>
 		);
-	const { passwords, providers } = offered;
+	const { passwords, providers, open, signup } = offered;
+	if (signup)
+		return (
+			<SignUp
+				signup={signup}
+				provider={
+					providers.find(({ id }) => id === signup.provider)?.name ??
+					signup.provider
+				}
+				onCancelled={reload}
+			/>
+		);
 	const others = passwords || providers.length > 0;
 	return (
 		<Centered title="Sign in">
@@ -159,6 +234,15 @@ export const SignedOut = () => {
 				<Button variant="ghost" onClick={() => setByCode(!byCode)}>
 					{byCode ? "Sign in another way" : "Use a code from another computer"}
 				</Button>
+			)}
+			{open && !byCode && (
+				<p className="text-fg-muted">
+					New here? Continue with{" "}
+					{new Intl.ListFormat("en", { type: "disjunction" }).format(
+						providers.map(({ name }) => name),
+					)}{" "}
+					to create an account.
+				</p>
 			)}
 			<p className="text-fg-subtle">
 				Can't sign in? Choose{" "}

@@ -6,7 +6,7 @@ import { openProviders } from "../server/oauth.ts";
 import { networkOf } from "../server/services/attempts.ts";
 import { createLoginLink, findUser } from "../server/services/users.ts";
 import { startOidc } from "./oidc.ts";
-import { ORIGIN, startServer } from "./server.ts";
+import { ORIGIN, startServer, travel } from "./server.ts";
 
 let oidc: Awaited<ReturnType<typeof startOidc>>;
 let server: Awaited<ReturnType<typeof startServer>>;
@@ -168,18 +168,6 @@ test("a sign-in link is enough to replace a forgotten password, a launcher isn't
 	).toBe(204);
 });
 
-/** Goes to the provider and back; where the browser ends up. */
-const travel = async (page: Browser, path: string, to = "/account") => {
-	const started = await page("POST", path, { to });
-	const { url } = (await started.json()) as { url: string };
-	const sent = await fetch(url, { redirect: "manual" });
-	const back = new URL(sent.headers.get("Location") as string);
-	expect(back.origin).toBe(ORIGIN);
-	const callback = back.pathname.replace("/api/panel", "") + back.search;
-	const response = await page("GET", callback);
-	expect(response.status).toBe(302);
-	return { at: response.headers.get("Location"), callback };
-};
 const link = (page: Browser) => travel(page, "/me/identities/oidc");
 const enter = (page: Browser, to?: string) => travel(page, "/oauth/oidc", to);
 

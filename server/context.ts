@@ -1,3 +1,4 @@
+import type { Registration } from "../shared/schemas.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db/index.ts";
 import { openProviders, type Provider } from "./oauth.ts";
@@ -11,6 +12,8 @@ export interface Context {
 	/** The address people open, without a slash at its end */
 	origin: string;
 	limits: BackupLimits;
+	/** Who can make an account, unless the owner set it in the panel */
+	registration: Registration;
 	/** The ways to sign in besides links and codes */
 	signIn: { passwords: boolean; providers: Provider[] };
 }
@@ -28,6 +31,7 @@ export const contextOf = (
 		maxBackup: config.MAX_BACKUP_MB,
 		keep: config.KEEP_BACKUPS,
 	},
+	registration: config.REGISTRATION,
 	signIn: {
 		passwords: config.PASSWORDS,
 		providers: openProviders(config),

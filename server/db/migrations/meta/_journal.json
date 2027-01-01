@@ -36,6 +36,13 @@
       "when": 1798588427099,
       "tag": "0004_restored_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798808533969,
+      "tag": "0005_registration",
+      "breakpoints": true
     }
   ]
 }
