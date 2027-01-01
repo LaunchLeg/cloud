@@ -51,3 +51,15 @@ up in the other.
 Launchers connected before you set it stay connected: people disconnect them under
 **Devices**. A launcher run with `yarn tauri dev` has links of its own, with `-dev` at the
 end, so use `acme-dev` to try it.
+
+## Let your launcher connect only here
+
+In the launcher's `brand.env`:
+
+```sh
+BRAND_CLOUD_URL=https://cloud.example.com
+```
+
+Players then get a **Sign in** button in place of the address field. Build and release the
+launcher again for it to count. To let them make accounts on their own, see
+[Let anyone join](people.md#let-anyone-join).
