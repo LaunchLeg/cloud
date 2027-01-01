@@ -1,5 +1,5 @@
 # Added to compose.yaml when something else provides HTTPS: Tailscale, or a
-# proxy of your own on this computer. See the README.
+# proxy of your own on this computer. See docs/setup.md in the repository.
 services:
   cloud:
     ports:
