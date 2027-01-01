@@ -32,7 +32,8 @@ invite friends and family to it.
 - **Syncs the launcher.** Settings, registries, favourites, collections and play time are
   the same on every computer.
 - **Goes back in time.** Restore an earlier save, or an earlier version of your library.
-- **Stays private.** Nobody can make an account without an invitation from you.
+- **Stays private.** Nobody can make an account without an invitation from you, unless
+  you [let anyone join](docs/people.md#let-anyone-join).
 - **Is easy to sign in to.** One-time links and codes always work. Passwords, Discord,
   Google, GitHub and OpenID Connect are there if you turn them on.
 - **Is small.** One container and PostgreSQL, with files on a disk or in an S3 bucket.

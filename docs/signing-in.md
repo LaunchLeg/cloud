@@ -47,8 +47,8 @@ using the link, they can set a new password within 10 minutes.
    For the others: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or `GITHUB_CLIENT_ID`
    and `GITHUB_CLIENT_SECRET`.
 
-A linked account is only a way to sign in. It never makes a new account here: that still
-takes an invitation.
+A linked account is only a way to sign in. It makes a new account here only if you
+[let anyone join](people.md#let-anyone-join): otherwise that takes an invitation.
 
 ## Your own OpenID Connect server
 

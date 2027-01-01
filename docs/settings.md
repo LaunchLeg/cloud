@@ -28,6 +28,15 @@ docker compose up -d
 These are only the defaults. The owner can change them in the panel, under **Manage the
 server → Settings**, and give one person their own space on that person's page.
 
+## New accounts
+
+| Setting | Default | What it is |
+| --- | --- | --- |
+| `REGISTRATION` | `invite` | `invite`: only people the owner invites. `open`: [anyone](people.md#let-anyone-join) |
+
+The owner can change it in the panel too, under **Manage the server → Settings**. What
+they choose there counts over this one.
+
 ## Ways to sign in
 
 `PASSWORDS`, `DISCORD_*`, `GOOGLE_*`, `GITHUB_*` and `OIDC_*`: see

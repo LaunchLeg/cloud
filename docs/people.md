@@ -1,6 +1,7 @@
 # People
 
-Nobody can make an account on their own: each one starts with the owner.
+Nobody can make an account on their own, unless you [let anyone join](#let-anyone-join):
+each one starts with the owner.
 
 ## Add someone
 
@@ -17,6 +18,26 @@ works. Giving passwords needs [`PASSWORDS=true`](signing-in.md#passwords).
 
 Links and passwords are shown once. Send them privately: whoever opens a link first gets
 the account.
+
+## Let anyone join
+
+For a server open to people you don't know:
+
+1. Turn on [Discord, Google, GitHub](signing-in.md#discord-google-and-github) or
+   [your own OpenID Connect server](signing-in.md#your-own-openid-connect-server). People
+   make their account with one of these. A password alone isn't enough: the server knows
+   no email addresses, so only you could replace a forgotten one.
+2. In the panel, open **Manage the server → Settings → New accounts** and choose
+   **Anyone**. Or set `REGISTRATION=open` in `.env`.
+
+Someone new then chooses **Connect** in their launcher, signs in with that account, and
+picks a username. Invitations still work.
+
+Choose **Only people you invite** to close it again, at once. Accounts already made stay.
+
+> [!WARNING]
+> Each new account can fill its whole [space](settings.md#limits-for-saves), 5 GB unless
+> you change it. Lower it before you open the server.
 
 ## Add another computer
 
@@ -56,7 +77,8 @@ weeks. Before going back to one, **Library** lists what would change.
 - **People:** each person's space, launchers and saves. A person's page is also where you
   rename them, reset a forgotten password, make a sign-in link, and suspend or delete
   the account.
-- **Settings:** the [limits for saves](settings.md#limits-for-saves).
+- **Settings:** the [limits for saves](settings.md#limits-for-saves), and who can make an
+  account.
 
 The owner can download and delete anybody's saves, and sign in as anyone. Tell the
 people you invite.
