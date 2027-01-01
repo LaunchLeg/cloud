@@ -41,6 +41,8 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Check that the changelog has the version
+        run: node scripts/changelog.mjs
 
   checks:
     needs: prepare
@@ -79,5 +81,7 @@ jobs:
       - name: Make the release
         run: |
           cp .env.example env.example
+          node scripts/changelog.mjs > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION" compose.yaml compose.proxy.yaml env.example \
-            --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
+            --target "$GITHUB_SHA" --title "v$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" --generate-notes

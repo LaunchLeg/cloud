@@ -54,10 +54,27 @@ Edit `server/db/schema.ts`, run `yarn db:generate`, and commit the migration it 
 ## Release it
 
 1. Raise the version in `package.json`.
-2. On GitHub, start **Release** under **Actions**.
+2. Describe it in [CHANGELOG.md](../CHANGELOG.md), under a heading with the version. That
+   becomes the release's notes. Say so when people need the new `compose.yaml`.
+3. Push, and on GitHub start **Release** under **Actions**.
 
 It runs **Checks**, puts the image for x64 and ARM on ghcr.io, and makes the tag and the
-release. Both workflows start only by hand.
+release. There is no draft: it is out at once. Both workflows start only by hand.
+
+### Which version
+
+The server has versions of its own, apart from the launcher's:
+
+| What changed | Raise |
+| --- | --- |
+| Only fixes | The last number: 0.2.0 to 0.2.1 |
+| Features, settings or the database | The middle one: 0.2.1 to 0.3.0 |
+| Owners have to change something for it to go on working | Before 1.0 the middle one, later the first |
+
+What decides whether a launcher can connect is `api` in `server/routes/v1.ts`, not the
+version. A launcher takes only the one it knows, so raising it shuts out every launcher
+that isn't updated. Add a feature to `features` instead, and launchers use it when they
+know it. When a feature needs a new launcher, release the server first.
 
 ## The banner
 
