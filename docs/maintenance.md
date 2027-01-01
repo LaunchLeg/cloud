@@ -37,21 +37,29 @@ If the domain stays the same, point it to the new server and the launchers go on
 ## Update it
 
 [Back it up](#back-it-up) first: the new version changes the database when it starts, and
-an older one may not read it afterwards. Then:
+an older one may not read it afterwards. [Releases](https://github.com/LaunchLeg/cloud/releases)
+say what changed, and whether there is a new `compose.yaml`.
 
-```sh
-docker compose pull
-docker compose up -d
-```
+1. If there is, get it. This replaces yours, so keep changes of your own in a
+   `compose.override.yaml`. Your `.env` stays as it is:
 
-[Releases](https://github.com/LaunchLeg/cloud/releases) say what changed.
+   ```sh
+   curl -Lo compose.yaml https://github.com/LaunchLeg/cloud/releases/latest/download/compose.yaml
+   ```
+
+2. Get the new version and start it:
+
+   ```sh
+   docker compose pull
+   docker compose up -d
+   ```
 
 ### Stay on one version
 
 To choose when a new version comes, set `CLOUD_VERSION` in `.env`:
 
-- `CLOUD_VERSION=0.1.0` stays on exactly that version.
-- `CLOUD_VERSION=0.1` takes its fixes, but not 0.2.
+- `CLOUD_VERSION=0.2.0` stays on exactly that version.
+- `CLOUD_VERSION=0.2` takes its fixes, but not 0.3.
 
 ### A new major version of PostgreSQL
 
