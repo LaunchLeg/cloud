@@ -84,6 +84,7 @@
     "another_way": "Sign in another way",
     "button": "Create account",
     "have_account": "Already have an account here? Sign in to it another way, then link {provider} under Account.",
+    "inactive": "An account nobody uses for {months, plural, one {# month} other {# months}} is deleted, with its saves.",
     "not_encrypted": "Your saves and settings aren't encrypted on the server: whoever runs it can read them, and sign in as you.",
     "password": "Password",
     "password_hint": "At least 10 characters. Or link another account in the next step.",

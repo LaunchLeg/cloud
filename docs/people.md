@@ -56,6 +56,19 @@ One address can make 5 accounts in a day. If your server is
 [behind two proxies](signing-in.md#behind-a-proxy), change that with
 [`ACCOUNTS_PER_ADDRESS`](settings.md#new-accounts).
 
+## Delete accounts nobody uses
+
+`INACTIVE_MONTHS=12` in `.env` deletes an account that nobody used for 12 months, with all
+its saves. Nobody can get them back. Without the setting no account is ever deleted.
+
+- Any use counts: opening the panel, or a connected launcher that reaches the server.
+- Your own account and suspended ones stay.
+- The server counts from the day it was updated to a version that has this setting, and
+  deletes for the first time once it has been up for a day.
+- People see the term before they make an account and under **Account**, but get no message
+  before it ends: the server has nobody's e-mail address. Tell the people who have an
+  account already before you turn it on.
+
 ## Add another computer
 
 Each person does this on their own:

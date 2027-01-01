@@ -84,6 +84,7 @@
     "another_way": "Zaloguj się inaczej",
     "button": "Utwórz konto",
     "have_account": "Masz już tu konto? Zaloguj się na nie inaczej, a potem połącz {provider} w zakładce Account.",
+    "inactive": "Konto nieużywane przez {months, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} jest usuwane razem z zapisami.",
     "not_encrypted": "Twoje zapisy i ustawienia nie są na serwerze zaszyfrowane: osoba, która go prowadzi, może je odczytać i zalogować się jako Ty.",
     "password": "Hasło",
     "password_hint": "Co najmniej 10 znaków. Możesz też połączyć inne konto w następnym kroku.",

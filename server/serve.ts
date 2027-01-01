@@ -5,7 +5,7 @@ import { type Context, inviteUrl } from "./context.ts";
 import { forgetExpired } from "./services/access.ts";
 import { cleanBackups } from "./services/backups.ts";
 import { DAY, HOUR } from "./services/tokens.ts";
-import { ownerInvite } from "./services/users.ts";
+import { deleteInactive, ownerInvite } from "./services/users.ts";
 
 const clean = async ({ db, storage }: Context) => {
 	try {
@@ -13,6 +13,23 @@ const clean = async ({ db, storage }: Context) => {
 		await cleanBackups(db, storage);
 	} catch (err) {
 		console.error("Cleaning up failed:", err);
+	}
+};
+
+/**
+ * Only once the server has been up for a day: a wrong setting can still be put
+ * right, and launchers can show up after it was down.
+ */
+const cleanAccounts = async ({ db, storage, inactiveMonths }: Context) => {
+	if (!inactiveMonths) return;
+	try {
+		const count = await deleteInactive(db, storage, inactiveMonths);
+		if (count)
+			console.log(
+				`Deleted accounts nobody used for ${inactiveMonths} months: ${count}`,
+			);
+	} catch (err) {
+		console.error("Deleting unused accounts failed:", err);
 	}
 };
 
@@ -44,7 +61,10 @@ export const run = async (
 		process.exit(1);
 	});
 	void clean(context);
-	const timer = setInterval(() => clean(context), DAY);
+	const timer = setInterval(async () => {
+		await cleanAccounts(context);
+		await clean(context);
+	}, DAY);
 
 	const stop = () => {
 		clearInterval(timer);

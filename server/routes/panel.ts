@@ -166,6 +166,7 @@ export const panel = (context: Context) => {
 					logo: context.brand.logo,
 					privacyUrl: context.privacyUrl,
 					termsUrl: context.termsUrl,
+					inactiveMonths: context.inactiveMonths,
 					scheme,
 				}),
 			)

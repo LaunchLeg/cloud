@@ -66,6 +66,14 @@ const settings = z.object({
 	MAX_ACCOUNTS: atMost.transform((count) => count ?? null),
 	// 0: no limit
 	ACCOUNTS_PER_ADDRESS: z.coerce.number().int().nonnegative().default(5),
+	// Fewer would delete people who only took a break
+	INACTIVE_MONTHS: z.coerce
+		.number()
+		.int()
+		.min(3)
+		.max(120)
+		.nullable()
+		.default(null),
 	// The owner can change it in the panel
 	REGISTRATION: registrationSchema.default("invite"),
 	STORAGE: z.enum(["local", "s3"]).default("local"),

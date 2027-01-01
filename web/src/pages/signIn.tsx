@@ -136,7 +136,7 @@ const ProviderButtons = ({
 /** What people should know before they have an account. */
 const BeforeJoining = () => {
 	const t = useTranslations("join");
-	const { privacyUrl, termsUrl } = useSite();
+	const { privacyUrl, termsUrl, inactiveMonths } = useSite();
 	const link = (url: string | null) => (text: ReactNode) => (
 		<a
 			href={url ?? undefined}
@@ -150,6 +150,7 @@ const BeforeJoining = () => {
 	return (
 		<div className="flex flex-col gap-2 text-fg-subtle">
 			<p>{t("not_encrypted")}</p>
+			{inactiveMonths && <p>{t("inactive", { months: inactiveMonths })}</p>}
 			{termsUrl && <p>{t.rich("terms", { link: link(termsUrl) })}</p>}
 			{privacyUrl && <p>{t.rich("privacy", { link: link(privacyUrl) })}</p>}
 		</div>

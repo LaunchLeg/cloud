@@ -13,6 +13,7 @@ import {
 import { api, read, useAction, useLoaded } from "../../lib/api.ts";
 import { inGb, inMb, mbOf } from "../../lib/format.ts";
 import { useMe } from "../../lib/session.tsx";
+import { useSite } from "../../lib/site.tsx";
 
 const load = () => read(api.admin.settings.$get());
 type Settings = Awaited<ReturnType<typeof load>>;
@@ -185,6 +186,7 @@ const Fixed = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 export const SettingsPage = () => {
+	const { inactiveMonths } = useSite();
 	const { refresh } = useMe();
 	const { data, error, reload } = useLoaded(load);
 	return (
@@ -212,6 +214,11 @@ export const SettingsPage = () => {
 							<Fixed title="Passwords">{data.passwords ? "On" : "Off"}</Fixed>
 							<Fixed title="Accounts elsewhere">
 								{data.providers.map(({ name }) => name).join(", ") || "None"}
+							</Fixed>
+							<Fixed title="Unused accounts">
+								{inactiveMonths
+									? `Deleted after ${inactiveMonths} months`
+									: "Kept"}
 							</Fixed>
 						</Rows>
 					</Card>

@@ -40,6 +40,7 @@ server → Settings**, and give one person their own space on that person's page
 | `TERMS_URL` | none | The address of your terms, shown the same way |
 | `MAX_ACCOUNTS` | no limit | With `open`, how many accounts there can be. People you add or invite count, but are never refused |
 | `ACCOUNTS_PER_ADDRESS` | `5` | With `open`, how many accounts one address can make in a day. `0` is no limit. See [Behind a proxy](signing-in.md#behind-a-proxy) |
+| `INACTIVE_MONTHS` | never | After how many months an [account nobody uses](people.md#delete-accounts-nobody-uses) is deleted with its saves. 3 to 120 |
 
 The owner can change `REGISTRATION` and `MAX_ACCOUNTS` in the panel too, under **Manage the server → Settings**. What
 they choose there counts over these.

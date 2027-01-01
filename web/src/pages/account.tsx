@@ -11,9 +11,11 @@ import {
 } from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useMe } from "../lib/session.tsx";
+import { useSite } from "../lib/site.tsx";
 
 export const AccountPage = () => {
 	const { me, refresh } = useMe();
+	const { inactiveMonths } = useSite();
 	const [name, setName] = useState({
 		username: me.username,
 		displayName: me.displayName ?? "",
@@ -82,6 +84,12 @@ export const AccountPage = () => {
 						Deletes your account here with all its save backups and data. What
 						is on your computers stays.
 					</p>
+					{inactiveMonths && (
+						<p className="text-fg-muted">
+							This also happens by itself once nobody uses the account for{" "}
+							{inactiveMonths} months, in a launcher or here.
+						</p>
+					)}
 					<Button
 						variant="danger"
 						className="self-start"

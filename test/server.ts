@@ -65,6 +65,7 @@ export const startServer = async (
 			...limits,
 		},
 		accountsPerAddress: 2,
+		inactiveMonths: null,
 		registration,
 		signIn: { passwords: true, providers },
 		...change,

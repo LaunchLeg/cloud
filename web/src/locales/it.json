@@ -84,6 +84,7 @@
     "another_way": "Accedi in un altro modo",
     "button": "Crea account",
     "have_account": "Hai già un account qui? Accedi in un altro modo, poi collega {provider} in Account.",
+    "inactive": "Un account che nessuno usa per {months, plural, one {# mese} other {# mesi}} viene eliminato, con i suoi salvataggi.",
     "not_encrypted": "I tuoi salvataggi e le impostazioni non sono crittografati sul server: chi lo gestisce può leggerli e accedere come te.",
     "password": "Password",
     "password_hint": "Almeno 10 caratteri. Oppure collega un altro account nel passaggio successivo.",

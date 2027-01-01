@@ -1,4 +1,14 @@
-import { and, asc, desc, eq, gt, inArray, sql } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	gt,
+	inArray,
+	lt,
+	type SQL,
+	sql,
+} from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import { backups, devices, invites, loginLinks, users } from "../db/schema.ts";
 import { ApiError } from "../errors.ts";
@@ -266,8 +276,16 @@ export const changeUser = async (
 	if (!user) throw new ApiError(404, "not_found");
 };
 
-/** The account and all it has. A file left over is found by the clean-up. */
-export const deleteMember = async (db: Db, storage: Storage, id: string) => {
+/**
+ * The account and all it has. A file left over is found by the clean-up.
+ * `only` has to hold at that very moment.
+ */
+export const deleteMember = async (
+	db: Db,
+	storage: Storage,
+	id: string,
+	only?: SQL,
+) => {
 	const files = await db.transaction(async (tx) => {
 		const kept = await tx
 			.select({ id: backups.id, userId: backups.userId })
@@ -280,7 +298,7 @@ export const deleteMember = async (db: Db, storage: Storage, id: string) => {
 			);
 		const [user] = await tx
 			.delete(users)
-			.where(member(id))
+			.where(and(member(id), only))
 			.returning({ id: users.id });
 		if (!user) throw new ApiError(404, "not_found");
 		return kept;
@@ -289,4 +307,34 @@ export const deleteMember = async (db: Db, storage: Storage, id: string) => {
 		await storage
 			.delete(fileKey(file))
 			.catch((err) => console.error("Deleting a file failed:", err));
+};
+
+/**
+ * Deletes the accounts nobody used for that many months; how many there were.
+ * Never the owner's, nor a suspended one: with it gone, its person could make
+ * another.
+ */
+export const deleteInactive = async (
+	db: Db,
+	storage: Storage,
+	months: number,
+) => {
+	const since = new Date();
+	since.setMonth(since.getMonth() - months);
+	const unused = and(
+		eq(users.role, "member"),
+		eq(users.status, "active"),
+		lt(users.lastSeenAt, since),
+	);
+	const found = await db.select({ id: users.id }).from(users).where(unused);
+	let deleted = 0;
+	for (const { id } of found)
+		try {
+			// They may have come back since the list was made
+			await deleteMember(db, storage, id, unused);
+			deleted++;
+		} catch (err) {
+			if (!(err instanceof ApiError)) throw err;
+		}
+	return deleted;
 };

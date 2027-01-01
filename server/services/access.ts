@@ -23,6 +23,15 @@ import {
 } from "./tokens.ts";
 import type { User } from "./users.ts";
 
+/** Someone is using their account; see deleteInactive in users.ts. */
+const seen = async (db: Db, { id, lastSeenAt }: User) => {
+	if (lastSeenAt.getTime() < Date.now() - DAY)
+		await db
+			.update(users)
+			.set({ lastSeenAt: new Date() })
+			.where(eq(users.id, id));
+};
+
 /* Browsers */
 
 /** The one place a session starts, however someone signed in. */
@@ -33,6 +42,7 @@ export const startSession = async (
 ) => {
 	const [user] = await db.select().from(users).where(eq(users.id, userId));
 	if (user?.status !== "active") throw new ApiError(403, "suspended");
+	await seen(db, user);
 	const token = newToken();
 	await db.insert(sessions).values({
 		tokenHash: hashToken(token),
@@ -63,6 +73,7 @@ export const readSession = async (db: Db, token: string) => {
 			),
 		);
 	if (!found) return undefined;
+	await seen(db, found.user);
 	const renewed =
 		found.session.expiresAt.getTime() < Date.now() + SESSION_LIFE - DAY;
 	if (renewed)
@@ -134,6 +145,7 @@ export const readDevice = async (db: Db, token: string) => {
 			and(eq(devices.tokenHash, hashToken(token)), eq(users.status, "active")),
 		);
 	if (!found) return undefined;
+	await seen(db, found.user);
 	if (found.device.lastSeenAt.getTime() < Date.now() - SEEN_EVERY)
 		await db
 			.update(devices)

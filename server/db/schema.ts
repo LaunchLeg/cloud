@@ -36,6 +36,8 @@ export const users = pgTable(
 		// Null: the server's default
 		quotaBytes: bigint("quota_bytes", { mode: "number" }),
 		createdAt: createdAt(),
+		// In the panel or with a launcher, to about a day
+		lastSeenAt: at("last_seen_at").notNull().defaultNow(),
 	},
 	(t) => [
 		// One owner, even when two owner links are used at once

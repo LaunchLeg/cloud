@@ -22,6 +22,8 @@ export interface Context {
 	limits: Limits;
 	/** How many accounts one address can make in a day; 0 is no limit */
 	accountsPerAddress: number;
+	/** After how many months an account nobody uses is deleted; null: never */
+	inactiveMonths: number | null;
 	/** Who can make an account, unless the owner set it in the panel */
 	registration: Registration;
 	/** The ways to sign in besides links and codes */
@@ -49,6 +51,7 @@ export const contextOf = (
 		accounts: config.MAX_ACCOUNTS,
 	},
 	accountsPerAddress: config.ACCOUNTS_PER_ADDRESS,
+	inactiveMonths: config.INACTIVE_MONTHS,
 	registration: config.REGISTRATION,
 	signIn: {
 		passwords: config.PASSWORDS,
