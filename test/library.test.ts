@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { libraryOf } from "../shared/library.ts";
+import { changesTo, libraryOf } from "../shared/library.ts";
 import { startServer } from "./server.ts";
 
 let server: Awaited<ReturnType<typeof startServer>>;
@@ -76,6 +76,28 @@ test("shows what is synced, with names people know", async () => {
 		},
 		versions: [{ revision: 1, device: "PC", restoredFrom: null }],
 	});
+});
+
+test("names a game by what its launcher sent, else by its id", () => {
+	const named = (id: string, game = {}) =>
+		libraryOf({ games: { [id]: { ...play(60), ...game } } }, new Map())
+			.played[0]?.name;
+	expect(named("shop.hk", { name: "Hollow Knight" })).toBe("Hollow Knight");
+	expect(named("shop.hk", { name: "Hollow Knight", customName: "Mine" })).toBe(
+		"Mine",
+	);
+	expect(named("shop.whos-your-daddy")).toBe("Whos Your Daddy");
+	expect(named("stardew-valley")).toBe("Stardew Valley");
+	expect(named("own.0219f64b-a4f3-4e14-b988-1114207d700b")).toBe(
+		"A game added by hand",
+	);
+});
+
+test("a name the launcher sent is no change to go back to", () => {
+	const games = (game: object) => ({ games: { hk: { ...play(60), ...game } } });
+	expect(
+		changesTo(games({}), games({ name: "Hollow Knight" }), new Map()),
+	).toEqual([]);
 });
 
 test("nothing synced, or nothing readable, is no error", async () => {

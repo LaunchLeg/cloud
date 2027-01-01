@@ -45,6 +45,8 @@ const collectionSchema = z.object({
 });
 
 const gameSchema = z.looseObject({
+	// Launchers up to 1.2.0 send none
+	name: text,
 	playtime: recordOf(
 		z.object({
 			seconds: count,
@@ -86,6 +88,15 @@ const capitalized = (words: string) =>
 const nameOfKey = (key: string) =>
 	key.startsWith("id:") ? "" : capitalized(key.split("\u0000")[0] ?? "");
 
+/**
+ * An id nothing names is mostly the name with hyphens, after its registry's:
+ * "example.stardew-valley". One of a game the player added is random.
+ */
+const nameOfId = (id: string) =>
+	id.startsWith("own.")
+		? "A game added by hand"
+		: capitalized(id.replace(/^[^.]+\.(?=.)/, "").replaceAll(/[-_]+/g, " "));
+
 const namer = (data: Data[], names: Names) => {
 	const known = new Map<string, string>();
 	const shelves = data.flatMap(({ shelf }) => [
@@ -96,11 +107,12 @@ const namer = (data: Data[], names: Names) => {
 		for (const id of ids) if (nameOfKey(key)) known.set(id, nameOfKey(key));
 	for (const [id, name] of names) known.set(id, name);
 	for (const { games } of data)
+		for (const [id, { name }] of Object.entries(games))
+			if (name) known.set(id, name);
+	for (const { games } of data)
 		for (const [id, { customName }] of Object.entries(games))
 			if (customName) known.set(id, customName);
-	// An id nothing names is mostly the name with hyphens: "stardew-valley"
-	const ofId = (id: string) =>
-		known.get(id) ?? capitalized(id.replaceAll(/[-_]+/g, " "));
+	const ofId = (id: string) => known.get(id) ?? nameOfId(id);
 	return {
 		ofId,
 		ofGame: ({ key, ids }: ShelfGame) => {
@@ -290,7 +302,11 @@ export const changesTo = (
 		...Object.keys(now.games),
 	])) {
 		const choices = (data: Data) => {
-			const { playtime: _, ...rest } = gameSchema.parse(data.games[id] ?? {});
+			const {
+				playtime: _,
+				name: __,
+				...rest
+			} = gameSchema.parse(data.games[id] ?? {});
 			return rest;
 		};
 		const { customName, note, modProfiles, ...others } = choices(then);
