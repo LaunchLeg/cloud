@@ -1,0 +1,124 @@
+{
+  "broken": {
+    "retry": "Riprova",
+    "title": "Impossibile mostrare il pannello"
+  },
+  "choose_password": {
+    "current": "Password temporanea",
+    "intro": "Ciao, {name}. La password che hai ricevuto è temporanea. Scegline una che conosci solo tu.",
+    "new": "Nuova password",
+    "save": "Salva e continua",
+    "sign_out": "Esci",
+    "title": "Scegli la tua password"
+  },
+  "common": {
+    "copied": "Copiato",
+    "copy": "Copia",
+    "loading": "Caricamento..."
+  },
+  "connect": {
+    "ask": {
+      "button": "Connetti",
+      "text": "<b>{computer}</b> verrà connesso a <b>@{username}</b>. Potrà:",
+      "title": "Connettere questo launcher?",
+      "warning": "Continua solo se hai appena scelto Connetti nel launcher."
+    },
+    "done": {
+      "hint": "Funziona una volta, per 5 minuti e solo nel launcher che l'ha chiesto.",
+      "text": "Se il launcher non si è aperto, <again>riprova</again> o incolla lì questo codice:",
+      "title": "Torna al launcher"
+    },
+    "incomplete": {
+      "text": "Questo indirizzo non è completo. Nelle impostazioni del launcher connettiti di nuovo al cloud.",
+      "title": "Connettiti dal launcher"
+    },
+    "other_launcher": {
+      "text": "Il tuo launcher non può essere connesso qui. Chiedi a chi ti ha dato l'indirizzo per quale launcher è.",
+      "title": "Questo server è per un altro launcher"
+    },
+    "scopes": {
+      "data": "Leggere e modificare impostazioni, registri, raccolte e tempo di gioco",
+      "profile": "Vedere il tuo nome utente e aprire questo pannello come te",
+      "saves": "Caricare e scaricare i backup dei tuoi salvataggi"
+    }
+  },
+  "errors": {
+    "accounts_full": "Su questo server non c'è posto per altri account. Chiedi un invito al proprietario.",
+    "code_invalid": "Questo codice è errato, già usato o troppo vecchio.",
+    "current_wrong": "La password attuale non è corretta.",
+    "data_changed": "Nel frattempo un launcher ha sincronizzato qualcosa di nuovo. Ricarica la pagina e controlla di nuovo.",
+    "identity_taken": "Quell'account è già collegato a qualcuno qui.",
+    "identity_unknown": "Nessun account qui è collegato a quello. Accedi in un altro modo, poi collegalo in Account.",
+    "invalid": "Il server non l'ha accettato.",
+    "last_method": "È il tuo unico modo per accedere da solo. Aggiungine prima un altro.",
+    "link_expired": "Questo link è già stato usato o è troppo vecchio. Chiedine uno nuovo.",
+    "not_found": "Non c'è più. Ricarica la pagina.",
+    "oauth_cancelled": "L'accesso lì è stato annullato.",
+    "oauth_expired": "È passato troppo tempo o l'accesso è iniziato in un altro browser. Riprova.",
+    "oauth_failed": "L'altro servizio non ha risposto come doveva. Riprova.",
+    "other_launcher": "Questo server è per un altro launcher.",
+    "password_expired": "Questa password temporanea è troppo vecchia. Chiedine una nuova al proprietario del server.",
+    "password_needed": "Inserisci la password attuale.",
+    "password_same": "Scegline una diversa dalla password temporanea.",
+    "password_short": "Usa almeno 10 caratteri.",
+    "password_temporary": "Scegli prima la tua password. Ricarica la pagina.",
+    "password_wrong": "Il nome utente o la password non sono corretti.",
+    "passwords_off": "Le password sono disattivate su questo server.",
+    "registration_closed": "Questo server ora non accetta nuovi account. Chiedi un invito al proprietario.",
+    "registration_no_privacy": "Imposta prima PRIVACY_URL nel file .env del server: le persone devono sapere cosa succede ai loro dati.",
+    "registration_no_provider": "Attiva prima l'accesso con un account di un altro servizio, nel file .env del server.",
+    "signup_expired": "È passato troppo tempo. Accedi di nuovo con quell'account.",
+    "suspended": "Questo account è sospeso. Chiedi al proprietario del server.",
+    "too_many_accounts": "Oggi sono stati creati troppi account dalla tua rete. Riprova domani.",
+    "too_many_attempts": "Troppe password errate. Aspetta 15 minuti o accedi in un altro modo.",
+    "unauthorized": "La sessione è scaduta. Apri di nuovo il tuo link di accesso.",
+    "unknown": "Qualcosa è andato storto sul server. Riprova.",
+    "unreachable": "Il server non è raggiungibile. Controlla la connessione.",
+    "username_invalid": "Usa da 3 a 20 caratteri: lettere a-z, cifre, trattini o trattini bassi.",
+    "username_mismatch": "Non è il tuo nome utente.",
+    "username_reserved": "Questo nome utente non può essere usato.",
+    "username_taken": "Qualcuno qui ha già questo nome utente.",
+    "wrong_origin": "Questo non è l'indirizzo del server (PUBLIC_URL). Apri il pannello da lì."
+  },
+  "join": {
+    "another_way": "Accedi in un altro modo",
+    "button": "Crea account",
+    "have_account": "Hai già un account qui? Accedi in un altro modo, poi collega {provider} in Account.",
+    "not_encrypted": "I tuoi salvataggi e le impostazioni non sono crittografati sul server: chi lo gestisce può leggerli e accedere come te.",
+    "password": "Password",
+    "password_hint": "Almeno 10 caratteri. Oppure collega un altro account nel passaggio successivo.",
+    "password_optional": "Password (facoltativa)",
+    "privacy": "Cosa succede ai tuoi dati è spiegato nell'<link>informativa sulla privacy</link>.",
+    "terms": "Creando un account accetti i <link>termini</link>.",
+    "title": "Crea il tuo account",
+    "with": "Accederai con <b>{name}</b> su {provider}."
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Termini"
+  },
+  "name": {
+    "display_name": "Nome visualizzato (facoltativo)",
+    "username": "Nome utente",
+    "username_hint": "Da 3 a 20 lettere a-z, cifre, trattini o trattini bassi. Puoi cambiarlo in seguito."
+  },
+  "password": {
+    "hide": "Nascondi la password",
+    "length": "Almeno 10 caratteri.",
+    "show": "Mostra la password"
+  },
+  "sign_in": {
+    "another_way": "Accedi in un altro modo",
+    "button": "Accedi",
+    "code": "Codice da un altro computer",
+    "code_hint": "Dove hai già effettuato l'accesso, apri Devices e scegli Get a code.",
+    "continue_with": "Continua con {provider}",
+    "help": "Non riesci ad accedere? Scegli <b>Apri pannello</b> in un launcher connesso su questo computer, o chiedi al proprietario del server un link di accesso.",
+    "link_hint": "Il link funziona una volta. Poi questo browser resta connesso.",
+    "new_here": "È la prima volta? Continua con {providers} per creare un account.",
+    "password": "Password",
+    "title": "Accedi",
+    "use_code": "Usa un codice da un altro computer",
+    "username": "Nome utente"
+  }
+}

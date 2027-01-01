@@ -1,66 +1,19 @@
 import { hc } from "hono/client";
 import { useCallback, useEffect, useState } from "react";
 import type { PanelApi } from "../../../server/routes/panel.ts";
+import { useErrorText } from "./i18n.tsx";
 
 export const api = hc<PanelApi>("/api/panel");
 
-const MESSAGES: Record<string, string> = {
-	link_expired: "This link was used already or is too old. Ask for a new one.",
-	code_invalid: "This code is wrong, was used already or is too old.",
-	password_wrong: "The username or the password is wrong.",
-	password_short: "Use at least 10 characters.",
-	password_needed: "Enter your current password.",
-	password_same: "Choose another one than the temporary password.",
-	password_expired:
-		"This temporary password is too old. Ask the server's owner for a new one.",
-	password_temporary: "Choose your own password first. Reload the page.",
-	passwords_off: "Passwords are turned off on this server.",
-	current_wrong: "The current password is wrong.",
-	too_many_attempts:
-		"Too many wrong passwords. Wait 15 minutes, or sign in another way.",
-	last_method:
-		"This is your only way to sign in by yourself. Add another one first.",
-	identity_unknown:
-		"No account here is linked to that one. Sign in another way, then link it under Account.",
-	identity_taken: "That account is already linked to someone here.",
-	other_launcher: "This server is for another launcher.",
-	signup_expired: "That took too long. Sign in with that account again.",
-	accounts_full:
-		"This server has no room for more accounts. Ask its owner for an invitation.",
-	too_many_accounts:
-		"Too many accounts were made from your network today. Try again tomorrow.",
-	registration_closed:
-		"This server takes no new accounts now. Ask its owner for an invitation.",
-	registration_no_provider:
-		"Turn on a way to sign in with an account elsewhere first, in the server's .env file.",
-	registration_no_privacy:
-		"Set PRIVACY_URL first, in the server's .env file: people have to know what happens with their data.",
-	oauth_failed: "The other service didn't answer as it should. Try again.",
-	oauth_cancelled: "Signing in there was cancelled.",
-	oauth_expired: "That took too long or began in another browser. Try again.",
-	username_taken: "Someone here has this username already.",
-	username_reserved: "This username can't be used.",
-	username_invalid: "Use 3 to 20 letters a-z, digits, hyphens or underscores.",
-	username_mismatch: "That isn't your username.",
-	suspended: "This account is suspended. Ask the server's owner.",
-	unauthorized: "You are signed out. Open your sign-in link again.",
-	not_found: "It isn't there any more. Reload the page.",
-	wrong_origin:
-		"This isn't the server's own address (PUBLIC_URL). Open the panel there.",
-	data_changed:
-		"A launcher synced something new meanwhile. Reload the page and look again.",
-	invalid: "The server didn't accept that.",
-};
-
-export const messageOf = (code: string) =>
-	MESSAGES[code] ?? "Something went wrong on the server. Try again.";
-
+/** What went wrong, by the code the server gave: a text in `errors` of the locales. */
 export class RequestError extends Error {
 	readonly status: number;
+	readonly code: string;
 
 	constructor(status: number, code: string) {
-		super(messageOf(code));
+		super(code);
 		this.status = status;
+		this.code = code;
 	}
 }
 
@@ -73,7 +26,7 @@ interface Answer<T> {
 /** The answer's data; rejects with a message to show. */
 export const read = async <T>(asked: Promise<Answer<T>>): Promise<T> => {
 	const response = await asked.catch(() => {
-		throw new Error("The server can't be reached. Check your connection.");
+		throw new RequestError(0, "unreachable");
 	});
 	if (response.ok)
 		return response.status === 204 ? (undefined as T) : response.json();
@@ -102,17 +55,18 @@ export const useLoaded = <T>(load: () => Promise<T>) => {
 /** Runs what a button does: busy meanwhile, and the error after. */
 export const useAction = () => {
 	const [busy, setBusy] = useState(false);
-	const [error, setError] = useState<string>();
+	const [failure, setFailure] = useState<unknown>();
+	const errorText = useErrorText();
 	const run = async (work: () => Promise<unknown>) => {
 		setBusy(true);
-		setError(undefined);
+		setFailure(undefined);
 		try {
 			await work();
 		} catch (err) {
-			setError((err as Error).message);
+			setFailure(err);
 		} finally {
 			setBusy(false);
 		}
 	};
-	return { busy, error, run };
+	return { busy, error: failure ? errorText(failure) : undefined, run };
 };

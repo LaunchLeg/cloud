@@ -1,3 +1,4 @@
+import { useTranslations } from "use-intl";
 import { Field } from "./ui.tsx";
 
 export interface Name {
@@ -11,27 +12,32 @@ export const NameFields = ({
 }: {
 	name: Name;
 	onChange: (name: Name) => void;
-}) => (
-	<>
-		<Field
-			label="Username"
-			hint="3 to 20 letters a-z, digits, hyphens or underscores. You can change it later."
-			value={name.username}
-			onChange={(event) => onChange({ ...name, username: event.target.value })}
-			autoComplete="username"
-			autoCapitalize="none"
-			spellCheck={false}
-			maxLength={20}
-			required
-		/>
-		<Field
-			label="Display name (optional)"
-			value={name.displayName}
-			onChange={(event) =>
-				onChange({ ...name, displayName: event.target.value })
-			}
-			autoComplete="nickname"
-			maxLength={40}
-		/>
-	</>
-);
+}) => {
+	const t = useTranslations("name");
+	return (
+		<>
+			<Field
+				label={t("username")}
+				hint={t("username_hint")}
+				value={name.username}
+				onChange={(event) =>
+					onChange({ ...name, username: event.target.value })
+				}
+				autoComplete="username"
+				autoCapitalize="none"
+				spellCheck={false}
+				maxLength={20}
+				required
+			/>
+			<Field
+				label={t("display_name")}
+				value={name.displayName}
+				onChange={(event) =>
+					onChange({ ...name, displayName: event.target.value })
+				}
+				autoComplete="nickname"
+				maxLength={40}
+			/>
+		</>
+	);
+};

@@ -6,7 +6,6 @@ import {
 	Card,
 	Confirm,
 	PageTitle,
-	Problem,
 	Row,
 	Rows,
 	Stat,
@@ -269,7 +268,7 @@ export const LibraryPage = () => {
 				</Card>
 			) : (
 				<>
-					<Problem>{(error as Error | undefined)?.message}</Problem>
+					{error ? <Waiting error={error} /> : null}
 					<p className="text-fg-muted">
 						The same in every connected launcher. Last changed{" "}
 						{date(newest.createdAt)}: {from(newest)}.

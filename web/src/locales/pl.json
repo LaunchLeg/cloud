@@ -1,0 +1,124 @@
+{
+  "broken": {
+    "retry": "Spróbuj ponownie",
+    "title": "Nie można wyświetlić panelu"
+  },
+  "choose_password": {
+    "current": "Hasło tymczasowe",
+    "intro": "Cześć, {name}. Otrzymane hasło jest tymczasowe. Ustaw takie, które znasz tylko Ty.",
+    "new": "Nowe hasło",
+    "save": "Zapisz i kontynuuj",
+    "sign_out": "Wyloguj się",
+    "title": "Ustaw swoje hasło"
+  },
+  "common": {
+    "copied": "Skopiowano",
+    "copy": "Kopiuj",
+    "loading": "Wczytywanie..."
+  },
+  "connect": {
+    "ask": {
+      "button": "Połącz",
+      "text": "<b>{computer}</b> zostanie połączony z kontem <b>@{username}</b>. Będzie mógł:",
+      "title": "Połączyć ten launcher?",
+      "warning": "Kontynuuj tylko, jeśli to Ty przed chwilą łączysz launcher z chmurą."
+    },
+    "done": {
+      "hint": "Działa raz, przez 5 minut i tylko w launcherze, który o niego poprosił.",
+      "text": "Jeśli launcher się nie otworzył, <again>spróbuj ponownie</again> albo wklej w nim ten kod:",
+      "title": "Wróć do launchera"
+    },
+    "incomplete": {
+      "text": "Ten adres jest niepełny. Połącz się z chmurą jeszcze raz w ustawieniach launchera.",
+      "title": "Połącz się z launchera"
+    },
+    "other_launcher": {
+      "text": "Twojego launchera nie można tu połączyć. Zapytaj osobę, od której masz adres, dla jakiego launchera jest ten serwer.",
+      "title": "Ten serwer jest dla innego launchera"
+    },
+    "scopes": {
+      "data": "Odczytywać i zmieniać ustawienia, rejestry, kolekcje i czas gry",
+      "profile": "Widzieć Twoją nazwę użytkownika i otwierać ten panel jako Ty",
+      "saves": "Wysyłać i pobierać kopie Twoich zapisów"
+    }
+  },
+  "errors": {
+    "accounts_full": "Na tym serwerze nie ma miejsca na więcej kont. Poproś jego właściciela o zaproszenie.",
+    "code_invalid": "Ten kod jest błędny, zużyty albo za stary.",
+    "current_wrong": "Obecne hasło jest nieprawidłowe.",
+    "data_changed": "Launcher zsynchronizował w międzyczasie coś nowego. Odśwież stronę i sprawdź jeszcze raz.",
+    "identity_taken": "Tamto konto jest już tu z kimś połączone.",
+    "identity_unknown": "Żadne konto tutaj nie jest z nim połączone. Zaloguj się inaczej, a potem połącz je w zakładce Account.",
+    "invalid": "Serwer tego nie przyjął.",
+    "last_method": "To Twój jedyny samodzielny sposób logowania. Najpierw dodaj inny.",
+    "link_expired": "Ten link został już użyty albo jest za stary. Poproś o nowy.",
+    "not_found": "Tego już tu nie ma. Odśwież stronę.",
+    "oauth_cancelled": "Logowanie tam zostało anulowane.",
+    "oauth_expired": "Trwało to zbyt długo albo zaczęło się w innej przeglądarce. Spróbuj ponownie.",
+    "oauth_failed": "Druga usługa nie odpowiedziała tak, jak powinna. Spróbuj ponownie.",
+    "other_launcher": "Ten serwer jest dla innego launchera.",
+    "password_expired": "To hasło tymczasowe jest za stare. Poproś właściciela serwera o nowe.",
+    "password_needed": "Podaj obecne hasło.",
+    "password_same": "Wybierz inne hasło niż tymczasowe.",
+    "password_short": "Użyj co najmniej 10 znaków.",
+    "password_temporary": "Najpierw ustaw własne hasło. Odśwież stronę.",
+    "password_wrong": "Nazwa użytkownika lub hasło są nieprawidłowe.",
+    "passwords_off": "Hasła są wyłączone na tym serwerze.",
+    "registration_closed": "Ten serwer nie przyjmuje teraz nowych kont. Poproś jego właściciela o zaproszenie.",
+    "registration_no_privacy": "Najpierw ustaw PRIVACY_URL w pliku .env serwera: gracze muszą wiedzieć, co dzieje się z ich danymi.",
+    "registration_no_provider": "Najpierw włącz logowanie kontem z innej usługi w pliku .env serwera.",
+    "signup_expired": "Trwało to zbyt długo. Zaloguj się tamtym kontem jeszcze raz.",
+    "suspended": "To konto jest zawieszone. Zapytaj właściciela serwera.",
+    "too_many_accounts": "Z Twojej sieci założono dziś za dużo kont. Spróbuj jutro.",
+    "too_many_attempts": "Za dużo błędnych haseł. Poczekaj 15 minut albo zaloguj się inaczej.",
+    "unauthorized": "Sesja wygasła. Otwórz ponownie swój link do logowania.",
+    "unknown": "Coś poszło nie tak na serwerze. Spróbuj ponownie.",
+    "unreachable": "Nie można połączyć się z serwerem. Sprawdź połączenie.",
+    "username_invalid": "Użyj od 3 do 20 znaków: liter a-z, cyfr, łączników lub podkreśleń.",
+    "username_mismatch": "To nie jest Twoja nazwa użytkownika.",
+    "username_reserved": "Tej nazwy użytkownika nie można użyć.",
+    "username_taken": "Ktoś tutaj ma już taką nazwę użytkownika.",
+    "wrong_origin": "To nie jest własny adres serwera (PUBLIC_URL). Otwórz panel pod tamtym adresem."
+  },
+  "join": {
+    "another_way": "Zaloguj się inaczej",
+    "button": "Utwórz konto",
+    "have_account": "Masz już tu konto? Zaloguj się na nie inaczej, a potem połącz {provider} w zakładce Account.",
+    "not_encrypted": "Twoje zapisy i ustawienia nie są na serwerze zaszyfrowane: osoba, która go prowadzi, może je odczytać i zalogować się jako Ty.",
+    "password": "Hasło",
+    "password_hint": "Co najmniej 10 znaków. Możesz też połączyć inne konto w następnym kroku.",
+    "password_optional": "Hasło (opcjonalne)",
+    "privacy": "Co dzieje się z Twoimi danymi, opisuje <link>polityka prywatności</link>.",
+    "terms": "Tworząc konto, akceptujesz <link>regulamin</link>.",
+    "title": "Utwórz konto",
+    "with": "Logujesz się kontem <b>{name}</b> w {provider}."
+  },
+  "legal": {
+    "privacy": "Prywatność",
+    "terms": "Regulamin"
+  },
+  "name": {
+    "display_name": "Nazwa wyświetlana (opcjonalna)",
+    "username": "Nazwa użytkownika",
+    "username_hint": "Od 3 do 20 liter a-z, cyfr, łączników lub podkreśleń. Możesz ją później zmienić."
+  },
+  "password": {
+    "hide": "Ukryj hasło",
+    "length": "Co najmniej 10 znaków.",
+    "show": "Pokaż hasło"
+  },
+  "sign_in": {
+    "another_way": "Zaloguj się inaczej",
+    "button": "Zaloguj się",
+    "code": "Kod z innego komputera",
+    "code_hint": "Tam, gdzie masz już otwarty panel, wejdź w Devices i wybierz Get a code.",
+    "continue_with": "Kontynuuj z {provider}",
+    "help": "Nie możesz się zalogować? Wybierz <b>Otwórz panel</b> w launcherze połączonym na tym komputerze albo poproś właściciela serwera o link do logowania.",
+    "link_hint": "Link działa raz. Potem ta przeglądarka pozostaje zalogowana.",
+    "new_here": "Pierwszy raz tutaj? Kontynuuj z {providers}, aby utworzyć konto.",
+    "password": "Hasło",
+    "title": "Logowanie",
+    "use_code": "Użyj kodu z innego komputera",
+    "username": "Nazwa użytkownika"
+  }
+}

@@ -48,6 +48,7 @@ Edit `server/db/schema.ts`, run `yarn db:generate`, and commit the migration it 
 | `server/db/` | The database's schema and migrations |
 | `shared/` | What requests may hold, checked on both sides |
 | `web/` | The panel, in React. `web/src/theme.css` is the launcher's look, copied from its `src/app.css`: when variables are added there, bring them over |
+| `web/src/locales/` | The texts of the pages before someone is signed in, in every language the launcher has. Keys are sorted. The rest of the panel is in English only |
 | `test/` | The tests |
 
 ## Release it

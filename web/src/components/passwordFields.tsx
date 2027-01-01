@@ -1,19 +1,21 @@
 import { RiEyeLine, RiEyeOffLine, RiRefreshLine } from "@remixicon/react";
 import { type InputHTMLAttributes, type ReactNode, useState } from "react";
+import { useTranslations } from "use-intl";
 import { Button, Choice, Field } from "./ui.tsx";
 
 /** A new password, which can be looked at instead of typed twice. */
 export const NewPasswordField = ({
-	hint = "At least 10 characters.",
+	hint,
 	...props
 }: InputHTMLAttributes<HTMLInputElement> & {
 	label: string;
 	hint?: ReactNode;
 }) => {
+	const t = useTranslations("password");
 	const [shown, setShown] = useState(false);
 	return (
 		<Field
-			hint={hint}
+			hint={hint ?? t("length")}
 			type={shown ? "text" : "password"}
 			autoComplete="new-password"
 			spellCheck={false}
@@ -21,7 +23,7 @@ export const NewPasswordField = ({
 			maxLength={200}
 			trailing={
 				<Button
-					aria-label={shown ? "Hide the password" : "Show the password"}
+					aria-label={shown ? t("hide") : t("show")}
 					aria-pressed={shown}
 					onClick={() => setShown(!shown)}
 				>

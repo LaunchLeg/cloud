@@ -12,8 +12,10 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useTranslations } from "use-intl";
 import { Link } from "wouter";
 import { bytes } from "../lib/format.ts";
+import { useErrorText } from "../lib/i18n.tsx";
 import { useSite } from "../lib/site.tsx";
 
 // The classes of the launcher's own button: its themes restyle them by name
@@ -185,15 +187,19 @@ export const Problem = ({ children }: { children?: ReactNode }) =>
 	) : null;
 
 /** What a page shows until its data is there. */
-export const Waiting = ({ error }: { error?: unknown }) =>
-	error ? (
-		<Problem>{(error as Error).message}</Problem>
+export const Waiting = ({ error }: { error?: unknown }) => {
+	const t = useTranslations("common");
+	const errorText = useErrorText();
+	return error ? (
+		<Problem>{errorText(error)}</Problem>
 	) : (
-		<p className="text-fg-subtle">Loading...</p>
+		<p className="text-fg-subtle">{t("loading")}</p>
 	);
+};
 
 /** A link to hand to someone, shown once. */
 export const LinkToCopy = ({ url, hint }: { url: string; hint: string }) => {
+	const t = useTranslations("common");
 	const [copied, setCopied] = useState(false);
 	return (
 		<div className="flex flex-col gap-2 rounded-field border border-line-field bg-well p-3">
@@ -208,7 +214,7 @@ export const LinkToCopy = ({ url, hint }: { url: string; hint: string }) => {
 					}}
 				>
 					{copied ? <RiCheckLine /> : <RiFileCopyLine />}
-					{copied ? "Copied" : "Copy"}
+					{copied ? t("copied") : t("copy")}
 				</Button>
 			</div>
 			<p className="text-fg-subtle">{hint}</p>

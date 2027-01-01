@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslations } from "use-intl";
 import { NewPasswordField } from "../components/passwordFields.tsx";
 import { Centered } from "../components/shell.tsx";
 import { Button, Field, Problem, Waiting } from "../components/ui.tsx";
@@ -9,16 +10,16 @@ const load = () => read(api.me.methods.$get());
 
 /** In place of every page while someone has a temporary password. */
 export const ChoosePasswordPage = () => {
+	const t = useTranslations("choose_password");
 	const { me, refresh } = useMe();
 	const { data, error } = useLoaded(load);
 	const [current, setCurrent] = useState("");
 	const [password, setPassword] = useState("");
 	const saving = useAction();
 	return (
-		<Centered title="Choose your password">
+		<Centered title={t("title")}>
 			<p className="text-fg-muted">
-				Hello, {me.displayName ?? me.username}. The password you got is
-				temporary. Choose one only you know.
+				{t("intro", { name: me.displayName ?? me.username })}
 			</p>
 			{!data ? (
 				<Waiting error={error} />
@@ -46,7 +47,7 @@ export const ChoosePasswordPage = () => {
 					/>
 					{data.askCurrent && (
 						<Field
-							label="Temporary password"
+							label={t("current")}
 							type="password"
 							autoComplete="current-password"
 							value={current}
@@ -55,14 +56,14 @@ export const ChoosePasswordPage = () => {
 						/>
 					)}
 					<NewPasswordField
-						label="New password"
+						label={t("new")}
 						value={password}
 						onChange={(event) => setPassword(event.target.value)}
 						required
 					/>
 					<Problem>{saving.error}</Problem>
 					<Button type="submit" variant="primary" disabled={saving.busy}>
-						Save and continue
+						{t("save")}
 					</Button>
 				</form>
 			)}
@@ -76,7 +77,7 @@ export const ChoosePasswordPage = () => {
 					})
 				}
 			>
-				Sign out
+				{t("sign_out")}
 			</Button>
 		</Centered>
 	);

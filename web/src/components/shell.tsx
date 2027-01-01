@@ -6,6 +6,7 @@ import {
 	RiUserLine,
 } from "@remixicon/react";
 import { type ReactNode, useEffect } from "react";
+import { useTranslations } from "use-intl";
 import { Link, useLocation } from "wouter";
 import { api, read, useAction } from "../lib/api.ts";
 import {
@@ -31,10 +32,11 @@ const Brand = () => {
 
 /** What the owner has people agree to. */
 const LegalLinks = () => {
+	const t = useTranslations("legal");
 	const { privacyUrl, termsUrl } = useSite();
 	const links = [
-		{ url: termsUrl, label: "Terms" },
-		{ url: privacyUrl, label: "Privacy" },
+		{ url: termsUrl, label: t("terms") },
+		{ url: privacyUrl, label: t("privacy") },
 	];
 	if (!termsUrl && !privacyUrl) return null;
 	return (

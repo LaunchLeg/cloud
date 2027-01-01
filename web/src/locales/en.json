@@ -1,0 +1,124 @@
+{
+  "broken": {
+    "retry": "Try again",
+    "title": "The panel can't be shown"
+  },
+  "choose_password": {
+    "current": "Temporary password",
+    "intro": "Hello, {name}. The password you got is temporary. Choose one only you know.",
+    "new": "New password",
+    "save": "Save and continue",
+    "sign_out": "Sign out",
+    "title": "Choose your password"
+  },
+  "common": {
+    "copied": "Copied",
+    "copy": "Copy",
+    "loading": "Loading..."
+  },
+  "connect": {
+    "ask": {
+      "button": "Connect",
+      "text": "<b>{computer}</b> will be connected to <b>@{username}</b>. It will be able to:",
+      "title": "Connect this launcher?",
+      "warning": "Only continue if you just chose Connect in your launcher."
+    },
+    "done": {
+      "hint": "Works once, for 5 minutes, and only in the launcher that asked.",
+      "text": "If the launcher didn't open, <again>try again</again> or paste this code there:",
+      "title": "Go back to the launcher"
+    },
+    "incomplete": {
+      "text": "This address isn't complete. In the launcher's settings, enter this server's address and choose Connect.",
+      "title": "Connect from the launcher"
+    },
+    "other_launcher": {
+      "text": "Your launcher can't be connected here. Ask who gave you the address which launcher it is for.",
+      "title": "This server is for another launcher"
+    },
+    "scopes": {
+      "data": "Read and change your settings, registries, collections and play time",
+      "profile": "See your username and open this panel as you",
+      "saves": "Upload and download your save backups"
+    }
+  },
+  "errors": {
+    "accounts_full": "This server has no room for more accounts. Ask its owner for an invitation.",
+    "code_invalid": "This code is wrong, was used already or is too old.",
+    "current_wrong": "The current password is wrong.",
+    "data_changed": "A launcher synced something new meanwhile. Reload the page and look again.",
+    "identity_taken": "That account is already linked to someone here.",
+    "identity_unknown": "No account here is linked to that one. Sign in another way, then link it under Account.",
+    "invalid": "The server didn't accept that.",
+    "last_method": "This is your only way to sign in by yourself. Add another one first.",
+    "link_expired": "This link was used already or is too old. Ask for a new one.",
+    "not_found": "It isn't there any more. Reload the page.",
+    "oauth_cancelled": "Signing in there was cancelled.",
+    "oauth_expired": "That took too long or began in another browser. Try again.",
+    "oauth_failed": "The other service didn't answer as it should. Try again.",
+    "other_launcher": "This server is for another launcher.",
+    "password_expired": "This temporary password is too old. Ask the server's owner for a new one.",
+    "password_needed": "Enter your current password.",
+    "password_same": "Choose another one than the temporary password.",
+    "password_short": "Use at least 10 characters.",
+    "password_temporary": "Choose your own password first. Reload the page.",
+    "password_wrong": "The username or the password is wrong.",
+    "passwords_off": "Passwords are turned off on this server.",
+    "registration_closed": "This server takes no new accounts now. Ask its owner for an invitation.",
+    "registration_no_privacy": "Set PRIVACY_URL first, in the server's .env file: people have to know what happens with their data.",
+    "registration_no_provider": "Turn on a way to sign in with an account elsewhere first, in the server's .env file.",
+    "signup_expired": "That took too long. Sign in with that account again.",
+    "suspended": "This account is suspended. Ask the server's owner.",
+    "too_many_accounts": "Too many accounts were made from your network today. Try again tomorrow.",
+    "too_many_attempts": "Too many wrong passwords. Wait 15 minutes, or sign in another way.",
+    "unauthorized": "You are signed out. Open your sign-in link again.",
+    "unknown": "Something went wrong on the server. Try again.",
+    "unreachable": "The server can't be reached. Check your connection.",
+    "username_invalid": "Use 3 to 20 letters a-z, digits, hyphens or underscores.",
+    "username_mismatch": "That isn't your username.",
+    "username_reserved": "This username can't be used.",
+    "username_taken": "Someone here has this username already.",
+    "wrong_origin": "This isn't the server's own address (PUBLIC_URL). Open the panel there."
+  },
+  "join": {
+    "another_way": "Sign in another way",
+    "button": "Create account",
+    "have_account": "Already have an account here? Sign in to it another way, then link {provider} under Account.",
+    "not_encrypted": "Your saves and settings aren't encrypted on the server: whoever runs it can read them, and sign in as you.",
+    "password": "Password",
+    "password_hint": "At least 10 characters. Or link another account in the next step.",
+    "password_optional": "Password (optional)",
+    "privacy": "What happens with your data is in the <link>privacy policy</link>.",
+    "terms": "By creating an account you accept the <link>terms</link>.",
+    "title": "Create your account",
+    "with": "You will sign in with <b>{name}</b> on {provider}."
+  },
+  "legal": {
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "name": {
+    "display_name": "Display name (optional)",
+    "username": "Username",
+    "username_hint": "3 to 20 letters a-z, digits, hyphens or underscores. You can change it later."
+  },
+  "password": {
+    "hide": "Hide the password",
+    "length": "At least 10 characters.",
+    "show": "Show the password"
+  },
+  "sign_in": {
+    "another_way": "Sign in another way",
+    "button": "Sign in",
+    "code": "Code from another computer",
+    "code_hint": "Where you are signed in, open Devices and choose Get a code.",
+    "continue_with": "Continue with {provider}",
+    "help": "Can't sign in? Choose <b>Open panel</b> in a launcher connected on this computer, or ask the server's owner for a sign-in link.",
+    "link_hint": "The link works once. This browser then stays signed in.",
+    "new_here": "New here? Continue with {providers} to create an account.",
+    "password": "Password",
+    "title": "Sign in",
+    "use_code": "Use a code from another computer",
+    "username": "Username"
+  }
+}

@@ -2,7 +2,13 @@
 	"$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
 	"files": {
-		"includes": ["**", "!!**/dist", "!!**/*.svg", "!!server/db/migrations"]
+		"includes": [
+			"**",
+			"!!**/dist",
+			"!!**/*.svg",
+			"!!web/src/locales",
+			"!!server/db/migrations"
+		]
 	},
 	"formatter": { "enabled": true, "indentStyle": "tab" },
 	"linter": {

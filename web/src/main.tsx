@@ -3,10 +3,12 @@ import "@fontsource/roboto/500.css";
 import "./app.css";
 import { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
+import { useTranslations } from "use-intl";
 import { Redirect, Route, Switch } from "wouter";
-import { Centered, Shell } from "./components/shell.tsx";
+import { Shell } from "./components/shell.tsx";
 import { Button, Waiting } from "./components/ui.tsx";
 import { RequestError } from "./lib/api.ts";
+import { InEnglish, Localized } from "./lib/i18n.tsx";
 import { loadMe, type Me, SessionContext } from "./lib/session.tsx";
 import { loadSite, type Site, SiteContext } from "./lib/site.tsx";
 import { AccountPage } from "./pages/account.tsx";
@@ -25,10 +27,28 @@ import { InvitePage, LoginPage, SignedOut } from "./pages/signIn.tsx";
 
 const Pages = ({ me }: { me: Me | undefined }) => (
 	<Switch>
-		<Route path="/login" component={LoginPage} />
-		<Route path="/invite" component={InvitePage} />
-		{me?.choosePassword && <Route component={ChoosePasswordPage} />}
-		<Route path="/connect" component={ConnectPage} />
+		<Route path="/login">
+			<Localized>
+				<LoginPage />
+			</Localized>
+		</Route>
+		<Route path="/invite">
+			<Localized>
+				<InvitePage />
+			</Localized>
+		</Route>
+		{me?.choosePassword && (
+			<Route>
+				<Localized>
+					<ChoosePasswordPage />
+				</Localized>
+			</Route>
+		)}
+		<Route path="/connect">
+			<Localized>
+				<ConnectPage />
+			</Localized>
+		</Route>
 		<Route>
 			{me ? (
 				<Shell>
@@ -55,11 +75,31 @@ const Pages = ({ me }: { me: Me | undefined }) => (
 					</Switch>
 				</Shell>
 			) : (
-				<SignedOut />
+				<Localized>
+					<SignedOut />
+				</Localized>
 			)}
 		</Route>
 	</Switch>
 );
+
+/** Shown before anything of the server is known, its name too. */
+const Broken = ({
+	error,
+	onRetry,
+}: {
+	error: unknown;
+	onRetry: () => void;
+}) => {
+	const t = useTranslations("broken");
+	return (
+		<main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-4 py-8">
+			<h1>{t("title")}</h1>
+			<Waiting error={error} />
+			<Button onClick={onRetry}>{t("retry")}</Button>
+		</main>
+	);
+};
 
 const App = () => {
 	const [site, setSite] = useState<Site>();
@@ -85,10 +125,9 @@ const App = () => {
 	if (!ready) return null;
 	if (!site || (error && !me))
 		return (
-			<Centered title="The panel can't be shown">
-				<Waiting error={error} />
-				<Button onClick={refresh}>Try again</Button>
-			</Centered>
+			<Localized>
+				<Broken error={error} onRetry={refresh} />
+			</Localized>
 		);
 	return (
 		<SiteContext value={site}>
@@ -103,6 +142,8 @@ const root = document.getElementById("root");
 if (root)
 	createRoot(root).render(
 		<StrictMode>
-			<App />
+			<InEnglish>
+				<App />
+			</InEnglish>
 		</StrictMode>,
 	);

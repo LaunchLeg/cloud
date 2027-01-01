@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, read, useAction, useLoaded } from "../lib/api.ts";
 import { arrival } from "../lib/arrival.ts";
 import { date } from "../lib/format.ts";
+import { useErrorText } from "../lib/i18n.tsx";
 import { useMe } from "../lib/session.tsx";
 import { loadOffered, ProviderIcon } from "./providers.tsx";
 import { Button, Card, Field, Problem, Row, Rows, Waiting } from "./ui.tsx";
@@ -104,6 +105,7 @@ export const SignInMethods = () => {
 	const { data, error, reload } = useLoaded(load);
 	const [editing, setEditing] = useState(false);
 	const action = useAction();
+	const errorText = useErrorText();
 	if (!data)
 		return (
 			<Card title="Ways to sign in">
@@ -193,7 +195,9 @@ export const SignInMethods = () => {
 					);
 				})}
 			</Rows>
-			<Problem>{action.error ?? arrival.problem}</Problem>
+			<Problem>
+				{action.error ?? (arrival.problem && errorText(arrival.problem))}
+			</Problem>
 		</Card>
 	);
 };

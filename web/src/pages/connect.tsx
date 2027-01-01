@@ -1,18 +1,13 @@
 import { RiCheckLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
-import { connectSchema, type Scope } from "../../../shared/schemas.ts";
+import { useTranslations } from "use-intl";
+import { connectSchema } from "../../../shared/schemas.ts";
 import { Centered } from "../components/shell.tsx";
 import { Button, LinkToCopy, Problem } from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useSession } from "../lib/session.tsx";
 import { useSite } from "../lib/site.tsx";
 import { SignedOut } from "./signIn.tsx";
-
-const SCOPE_TEXT: Record<Scope, string> = {
-	profile: "See your username and open this panel as you",
-	data: "Read and change your settings, registries, collections and play time",
-	saves: "Upload and download your save backups",
-};
 
 const readRequest = () => {
 	const query = new URLSearchParams(window.location.search);
@@ -27,6 +22,7 @@ const readRequest = () => {
 
 /** A launcher asks to be connected. */
 export const ConnectPage = () => {
+	const t = useTranslations("connect");
 	const { scheme } = useSite();
 	const { me, refresh } = useSession();
 	const [request] = useState(readRequest);
@@ -43,60 +39,54 @@ export const ConnectPage = () => {
 
 	if (!request)
 		return (
-			<Centered title="Connect from the launcher">
-				<p className="text-fg-muted">
-					This address isn't complete. In the launcher's settings, enter this
-					server's address and choose Connect.
-				</p>
+			<Centered title={t("incomplete.title")}>
+				<p className="text-fg-muted">{t("incomplete.text")}</p>
 			</Centered>
 		);
 	if (scheme && request.scheme !== scheme)
 		return (
-			<Centered title="This server is for another launcher">
-				<p className="text-fg-muted">
-					Your launcher can't be connected here. Ask who gave you the address
-					which launcher it is for.
-				</p>
+			<Centered title={t("other_launcher.title")}>
+				<p className="text-fg-muted">{t("other_launcher.text")}</p>
 			</Centered>
 		);
 	if (!me) return <SignedOut />;
 	if (allowed)
 		return (
-			<Centered title="Go back to the launcher">
+			<Centered title={t("done.title")}>
 				<p className="text-fg-muted">
-					If the launcher didn't open,{" "}
-					<a href={allowed.redirect} className="text-highlight underline">
-						try again
-					</a>{" "}
-					or paste this code there:
+					{t.rich("done.text", {
+						again: (text) => (
+							<a href={allowed.redirect} className="text-highlight underline">
+								{text}
+							</a>
+						),
+					})}
 				</p>
-				<LinkToCopy
-					url={allowed.code}
-					hint="Works once, for 5 minutes, and only in the launcher that asked."
-				/>
+				<LinkToCopy url={allowed.code} hint={t("done.hint")} />
 			</Centered>
 		);
 	return (
-		<Centered title="Connect this launcher?">
+		<Centered title={t("ask.title")}>
 			<p className="text-fg-muted">
-				<strong className="font-medium text-fg wrap-anywhere">
-					{request.name}
-				</strong>{" "}
-				will be connected to{" "}
-				<strong className="font-medium text-fg">@{me.username}</strong>. It will
-				be able to:
+				{t.rich("ask.text", {
+					computer: request.name,
+					username: me.username,
+					b: (text) => (
+						<strong className="font-medium text-fg wrap-anywhere">
+							{text}
+						</strong>
+					),
+				})}
 			</p>
 			<ul className="flex flex-col gap-2 text-fg-muted">
 				{request.scopes.map((scope) => (
 					<li key={scope} className="flex gap-2">
 						<RiCheckLine className="mt-px size-4.5 shrink-0 text-highlight" />
-						{SCOPE_TEXT[scope]}
+						{t(`scopes.${scope}`)}
 					</li>
 				))}
 			</ul>
-			<p className="text-fg-subtle">
-				Only continue if you just chose Connect in your launcher.
-			</p>
+			<p className="text-fg-subtle">{t("ask.warning")}</p>
 			<Problem>{error}</Problem>
 			<Button
 				variant="primary"
@@ -109,7 +99,7 @@ export const ConnectPage = () => {
 					})
 				}
 			>
-				Connect
+				{t("ask.button")}
 			</Button>
 		</Centered>
 	);

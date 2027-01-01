@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { useLocale, useTranslations } from "use-intl";
 import { Redirect, useLocation } from "wouter";
 import { type Name, NameFields } from "../components/nameFields.tsx";
 import { NewPasswordField } from "../components/passwordFields.tsx";
@@ -7,11 +8,13 @@ import { Centered } from "../components/shell.tsx";
 import { Button, Field, Problem, Waiting } from "../components/ui.tsx";
 import { api, read, useAction, useLoaded } from "../lib/api.ts";
 import { arrival } from "../lib/arrival.ts";
+import { useErrorText } from "../lib/i18n.tsx";
 import { useSession } from "../lib/session.tsx";
 import { useSite } from "../lib/site.tsx";
 import { useLinkToken } from "../lib/token.ts";
 
 const PasswordForm = ({ onTry }: { onTry: () => void }) => {
+	const t = useTranslations("sign_in");
 	const { refresh } = useSession();
 	const { busy, error, run } = useAction();
 	const [username, setUsername] = useState("");
@@ -31,7 +34,7 @@ const PasswordForm = ({ onTry }: { onTry: () => void }) => {
 			}}
 		>
 			<Field
-				label="Username"
+				label={t("username")}
 				value={username}
 				onChange={(event) => setUsername(event.target.value)}
 				autoComplete="username"
@@ -41,7 +44,7 @@ const PasswordForm = ({ onTry }: { onTry: () => void }) => {
 				required
 			/>
 			<Field
-				label="Password"
+				label={t("password")}
 				type="password"
 				value={password}
 				onChange={(event) => setPassword(event.target.value)}
@@ -51,13 +54,14 @@ const PasswordForm = ({ onTry }: { onTry: () => void }) => {
 			/>
 			<Problem>{error}</Problem>
 			<Button type="submit" variant="primary" disabled={busy}>
-				Sign in
+				{t("button")}
 			</Button>
 		</form>
 	);
 };
 
 const CodeForm = ({ onTry }: { onTry: () => void }) => {
+	const t = useTranslations("sign_in");
 	const { refresh } = useSession();
 	const { busy, error, run } = useAction();
 	const [code, setCode] = useState("");
@@ -74,8 +78,8 @@ const CodeForm = ({ onTry }: { onTry: () => void }) => {
 			}}
 		>
 			<Field
-				label="Code from another computer"
-				hint="Where you are signed in, open Devices and choose Get a code."
+				label={t("code")}
+				hint={t("code_hint")}
 				value={code}
 				onChange={(event) => setCode(event.target.value)}
 				placeholder="XXXXX-XXXXX"
@@ -87,7 +91,7 @@ const CodeForm = ({ onTry }: { onTry: () => void }) => {
 			/>
 			<Problem>{error}</Problem>
 			<Button type="submit" variant="primary" disabled={busy}>
-				Sign in
+				{t("button")}
 			</Button>
 		</form>
 	);
@@ -98,6 +102,7 @@ const ProviderButtons = ({
 }: {
 	providers: Offered["providers"];
 }) => {
+	const t = useTranslations("sign_in");
 	const { busy, error, run } = useAction();
 	return (
 		<div className="flex flex-col gap-2">
@@ -120,7 +125,7 @@ const ProviderButtons = ({
 					}
 				>
 					<ProviderIcon id={id} />
-					Continue with {name}
+					{t("continue_with", { provider: name })}
 				</Button>
 			))}
 			<Problem>{error}</Problem>
@@ -130,36 +135,23 @@ const ProviderButtons = ({
 
 /** What people should know before they have an account. */
 const BeforeJoining = () => {
+	const t = useTranslations("join");
 	const { privacyUrl, termsUrl } = useSite();
-	const link = (url: string, label: string) => (
+	const link = (url: string | null) => (text: ReactNode) => (
 		<a
-			href={url}
+			href={url ?? undefined}
 			target="_blank"
 			rel="noreferrer"
 			className="text-highlight underline"
 		>
-			{label}
+			{text}
 		</a>
 	);
 	return (
 		<div className="flex flex-col gap-2 text-fg-subtle">
-			<p>
-				Your saves and settings aren't encrypted on the server: whoever runs it
-				can read them, and sign in as you.
-			</p>
-			{termsUrl && privacyUrl ? (
-				<p>
-					By creating an account you accept the {link(termsUrl, "terms")}. What
-					happens with your data is in the {link(privacyUrl, "privacy policy")}.
-				</p>
-			) : termsUrl ? (
-				<p>By creating an account you accept the {link(termsUrl, "terms")}.</p>
-			) : privacyUrl ? (
-				<p>
-					What happens with your data is in the{" "}
-					{link(privacyUrl, "privacy policy")}.
-				</p>
-			) : null}
+			<p>{t("not_encrypted")}</p>
+			{termsUrl && <p>{t.rich("terms", { link: link(termsUrl) })}</p>}
+			{privacyUrl && <p>{t.rich("privacy", { link: link(privacyUrl) })}</p>}
 		</div>
 	);
 };
@@ -176,6 +168,7 @@ const SignUp = ({
 	provider: string;
 	onCancelled: () => Promise<unknown>;
 }) => {
+	const t = useTranslations("join");
 	const { refresh } = useSession();
 	const { busy, error, run } = useAction();
 	const [name, setName] = useState<Name>({
@@ -183,13 +176,17 @@ const SignUp = ({
 		displayName: "",
 	});
 	return (
-		<Centered title="Create your account">
+		<Centered title={t("title")}>
 			<p className="text-fg-muted">
-				You will sign in with{" "}
-				<strong className="font-medium text-fg wrap-anywhere">
-					{signup.name}
-				</strong>{" "}
-				on {provider}.
+				{t.rich("with", {
+					name: signup.name,
+					provider,
+					b: (text) => (
+						<strong className="font-medium text-fg wrap-anywhere">
+							{text}
+						</strong>
+					),
+				})}
 			</p>
 			<form
 				className="flex flex-col gap-4"
@@ -206,7 +203,7 @@ const SignUp = ({
 				<BeforeJoining />
 				<Problem>{error}</Problem>
 				<Button type="submit" variant="primary" disabled={busy}>
-					Create account
+					{t("button")}
 				</Button>
 			</form>
 			<Button
@@ -219,18 +216,18 @@ const SignUp = ({
 					})
 				}
 			>
-				Sign in another way
+				{t("another_way")}
 			</Button>
-			<p className="text-fg-subtle">
-				Already have an account here? Sign in to it another way, then link{" "}
-				{provider} under Account.
-			</p>
+			<p className="text-fg-subtle">{t("have_account", { provider })}</p>
 		</Centered>
 	);
 };
 
 /** Nobody is signed in, and there is no link. */
 export const SignedOut = () => {
+	const t = useTranslations("sign_in");
+	const locale = useLocale();
+	const errorText = useErrorText();
 	const { data: offered, error, reload } = useLoaded(loadOffered);
 	const [byCode, setByCode] = useState(false);
 	const [problem, setProblem] = useState(arrival.problem);
@@ -240,7 +237,7 @@ export const SignedOut = () => {
 	};
 	if (!offered)
 		return (
-			<Centered title="Sign in">
+			<Centered title={t("title")}>
 				<Waiting error={error} />
 			</Centered>
 		);
@@ -258,8 +255,8 @@ export const SignedOut = () => {
 		);
 	const others = passwords || providers.length > 0;
 	return (
-		<Centered title="Sign in">
-			<Problem>{problem}</Problem>
+		<Centered title={t("title")}>
+			<Problem>{problem && errorText(problem)}</Problem>
 			{byCode || !others ? (
 				<CodeForm onTry={forget} />
 			) : (
@@ -270,23 +267,24 @@ export const SignedOut = () => {
 			)}
 			{others && (
 				<Button variant="ghost" onClick={() => setByCode(!byCode)}>
-					{byCode ? "Sign in another way" : "Use a code from another computer"}
+					{byCode ? t("another_way") : t("use_code")}
 				</Button>
 			)}
 			{open && !byCode && (
 				<p className="text-fg-muted">
-					New here? Continue with{" "}
-					{new Intl.ListFormat("en", { type: "disjunction" }).format(
-						providers.map(({ name }) => name),
-					)}{" "}
-					to create an account.
+					{t("new_here", {
+						providers: new Intl.ListFormat(locale, {
+							type: "disjunction",
+						}).format(providers.map(({ name }) => name)),
+					})}
 				</p>
 			)}
 			<p className="text-fg-subtle">
-				Can't sign in? Choose{" "}
-				<strong className="font-medium text-fg-muted">Open panel</strong> in a
-				launcher connected on this computer, or ask the server's owner for a
-				sign-in link.
+				{t.rich("help", {
+					b: (text) => (
+						<strong className="font-medium text-fg-muted">{text}</strong>
+					),
+				})}
 			</p>
 		</Centered>
 	);
@@ -298,16 +296,15 @@ const NoLink = () =>
 
 /** A sign-in link. Only the button uses it up, so a chat's preview doesn't. */
 export const LoginPage = () => {
+	const t = useTranslations("sign_in");
 	const token = useLinkToken();
 	const { refresh } = useSession();
 	const [, navigate] = useLocation();
 	const { busy, error, run } = useAction();
 	if (!token) return <NoLink />;
 	return (
-		<Centered title="Sign in">
-			<p className="text-fg-muted">
-				The link works once. This browser then stays signed in.
-			</p>
+		<Centered title={t("title")}>
+			<p className="text-fg-muted">{t("link_hint")}</p>
 			<Problem>{error}</Problem>
 			<Button
 				variant="primary"
@@ -320,13 +317,14 @@ export const LoginPage = () => {
 					})
 				}
 			>
-				Sign in
+				{t("button")}
 			</Button>
 		</Centered>
 	);
 };
 
 export const InvitePage = () => {
+	const t = useTranslations("join");
 	const token = useLinkToken();
 	const { refresh } = useSession();
 	const [, navigate] = useLocation();
@@ -336,7 +334,7 @@ export const InvitePage = () => {
 	const { data: offered } = useLoaded(loadOffered);
 	if (!token) return <NoLink />;
 	return (
-		<Centered title="Create your account">
+		<Centered title={t("title")}>
 			<form
 				className="flex flex-col gap-4"
 				onSubmit={(event) => {
@@ -357,13 +355,9 @@ export const InvitePage = () => {
 				{offered?.passwords && (
 					<NewPasswordField
 						label={
-							offered.providers.length ? "Password (optional)" : "Password"
+							offered.providers.length ? t("password_optional") : t("password")
 						}
-						hint={
-							offered.providers.length
-								? "At least 10 characters. Or link another account in the next step."
-								: undefined
-						}
+						hint={offered.providers.length ? t("password_hint") : undefined}
 						value={password}
 						onChange={(event) => setPassword(event.target.value)}
 						required={!offered.providers.length}
@@ -372,7 +366,7 @@ export const InvitePage = () => {
 				<BeforeJoining />
 				<Problem>{error}</Problem>
 				<Button type="submit" variant="primary" disabled={busy}>
-					Create account
+					{t("button")}
 				</Button>
 			</form>
 		</Centered>
