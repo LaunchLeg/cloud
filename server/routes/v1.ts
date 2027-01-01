@@ -42,7 +42,7 @@ const DOCUMENT = 5 * 1024 * 1024;
 const etag = (revision: number) => `"${revision}"`;
 
 /** What launchers use, with the token they got when they were connected. */
-export const v1 = ({ db, storage, origin, limits }: Context) => {
+export const v1 = ({ db, storage, origin, limits, scheme }: Context) => {
 	const device = createMiddleware<Env>(async (c, next) => {
 		const token = /^Bearer (\S{20,200})$/.exec(
 			c.req.header("Authorization") ?? "",
@@ -61,7 +61,7 @@ export const v1 = ({ db, storage, origin, limits }: Context) => {
 		});
 
 	return new Hono<Env>()
-		.get("/info", (c) => c.json(INFO))
+		.get("/info", (c) => c.json({ ...INFO, scheme }))
 		.post(
 			"/connect/token",
 			limitBody(SMALL),

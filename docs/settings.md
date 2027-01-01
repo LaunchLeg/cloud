@@ -15,6 +15,7 @@ docker compose up -d
 | `DOMAIN` | required | The address people type, without `https://` |
 | `POSTGRES_PASSWORD` | required | The database's password. Set it before the first start: changing it here later doesn't change it in the database |
 | `CLOUD_VERSION` | the newest | The [version to stay on](maintenance.md#stay-on-one-version) |
+| `LAUNCHER_SCHEME` | any launcher | The [one launcher](branding.md#let-only-one-launcher-connect) that can connect |
 | `COMPOSE_FILE`, `COMPOSE_PATH_SEPARATOR`, `LOCAL_PORT` | | For running [without a public address](setup.md#without-a-public-address) |
 
 ## Limits for saves

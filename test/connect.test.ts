@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, expect, test } from "vitest";
+import { readConfig } from "../server/config.ts";
 import { connectCodes } from "../server/db/schema.ts";
-import { startServer } from "./server.ts";
+import { ORIGIN, startServer } from "./server.ts";
 
 let server: Awaited<ReturnType<typeof startServer>>;
 let page: Awaited<ReturnType<typeof server.owner>>;
@@ -27,6 +28,7 @@ test("says what it is to anyone", async () => {
 	expect(await response.json()).toEqual({
 		service: "launchleg-cloud",
 		api: 1,
+		scheme: null,
 		features: ["data", "saves"],
 	});
 });
@@ -126,4 +128,25 @@ test("a launcher can disconnect itself, and has no use in the panel", async () =
 	expect((await launcher("GET", "/me")).status).toBe(200);
 	expect((await launcher("DELETE", "/device")).status).toBe(204);
 	expect((await launcher("GET", "/me")).status).toBe(401);
+});
+
+test("a server for one launcher takes no other", async () => {
+	const own = await startServer({}, [], "invite", { scheme: "acme" });
+	try {
+		const info = await own.app.request("/api/v1/info");
+		expect(await info.json()).toMatchObject({ scheme: "acme" });
+		const page = await own.signUp("someone");
+		const ask = (scheme: string) =>
+			page("POST", "/connect", { ...own.request, scheme });
+		const refused = await ask("launchleg");
+		expect(refused.status).toBe(403);
+		expect(await refused.json()).toEqual({ error: "other_launcher" });
+		expect((await ask("acme")).status).toBe(200);
+	} finally {
+		await own.close();
+	}
+	const read = (LAUNCHER_SCHEME: string) =>
+		readConfig({ PUBLIC_URL: ORIGIN, LAUNCHER_SCHEME }).LAUNCHER_SCHEME;
+	expect(read("Acme")).toBe("acme");
+	expect(() => read("javascript")).toThrow("LAUNCHER_SCHEME");
 });

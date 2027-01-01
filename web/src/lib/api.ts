@@ -23,6 +23,7 @@ const MESSAGES: Record<string, string> = {
 	identity_unknown:
 		"No account here is linked to that one. Sign in another way, then link it under Account.",
 	identity_taken: "That account is already linked to someone here.",
+	other_launcher: "This server is for another launcher.",
 	signup_expired: "That took too long. Sign in with that account again.",
 	accounts_full:
 		"This server has no room for more accounts. Ask its owner for an invitation.",

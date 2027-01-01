@@ -8,6 +8,7 @@ import { Centered, Shell } from "./components/shell.tsx";
 import { Button, Waiting } from "./components/ui.tsx";
 import { RequestError } from "./lib/api.ts";
 import { loadMe, type Me, SessionContext } from "./lib/session.tsx";
+import { loadSite, type Site, SiteContext } from "./lib/site.tsx";
 import { AccountPage } from "./pages/account.tsx";
 import { AddPersonPage } from "./pages/admin/add.tsx";
 import { OverviewPage } from "./pages/admin/overview.tsx";
@@ -61,11 +62,13 @@ const Pages = ({ me }: { me: Me | undefined }) => (
 );
 
 const App = () => {
+	const [site, setSite] = useState<Site>();
 	const [me, setMe] = useState<Me>();
 	const [ready, setReady] = useState(false);
 	const [error, setError] = useState<unknown>();
 	const refresh = useCallback(async () => {
 		try {
+			setSite(await loadSite());
 			setMe(await loadMe());
 			setError(undefined);
 		} catch (err) {
@@ -80,7 +83,7 @@ const App = () => {
 	const session = useMemo(() => ({ me, refresh }), [me, refresh]);
 
 	if (!ready) return null;
-	if (error && !me)
+	if (!site || (error && !me))
 		return (
 			<Centered title="The panel can't be shown">
 				<Waiting error={error} />
@@ -88,9 +91,11 @@ const App = () => {
 			</Centered>
 		);
 	return (
-		<SessionContext value={session}>
-			<Pages me={me} />
-		</SessionContext>
+		<SiteContext value={site}>
+			<SessionContext value={session}>
+				<Pages me={me} />
+			</SessionContext>
+		</SiteContext>
 	);
 };
 

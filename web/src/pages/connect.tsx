@@ -5,6 +5,7 @@ import { Centered } from "../components/shell.tsx";
 import { Button, LinkToCopy, Problem } from "../components/ui.tsx";
 import { api, read, useAction } from "../lib/api.ts";
 import { useSession } from "../lib/session.tsx";
+import { useSite } from "../lib/site.tsx";
 import { SignedOut } from "./signIn.tsx";
 
 const SCOPE_TEXT: Record<Scope, string> = {
@@ -26,6 +27,7 @@ const readRequest = () => {
 
 /** A launcher asks to be connected. */
 export const ConnectPage = () => {
+	const { scheme } = useSite();
 	const { me, refresh } = useSession();
 	const [request] = useState(readRequest);
 	const [allowed, setAllowed] = useState<{ code: string; redirect: string }>();
@@ -45,6 +47,15 @@ export const ConnectPage = () => {
 				<p className="text-fg-muted">
 					This address isn't complete. In the launcher's settings, enter this
 					server's address and choose Connect.
+				</p>
+			</Centered>
+		);
+	if (scheme && request.scheme !== scheme)
+		return (
+			<Centered title="This server is for another launcher">
+				<p className="text-fg-muted">
+					Your launcher can't be connected here. Ask who gave you the address
+					which launcher it is for.
 				</p>
 			</Centered>
 		);

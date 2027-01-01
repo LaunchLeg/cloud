@@ -118,6 +118,13 @@ const FOREIGN_SCHEMES = new Set([
 	"wss",
 ]);
 
+/** What the links that open a launcher start with. */
+export const schemeSchema = z
+	.string()
+	.toLowerCase()
+	.regex(/^[a-z][a-z0-9+.-]{1,60}$/)
+	.refine((scheme) => !FOREIGN_SCHEMES.has(scheme));
+
 const base64url = (length: number) =>
 	z.string().regex(new RegExp(`^[A-Za-z0-9_-]{${length}}$`));
 
@@ -127,11 +134,7 @@ export const connectSchema = z.object({
 	// PKCE: the SHA-256 of a secret only the launcher has
 	challenge: base64url(43),
 	state: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
-	scheme: z
-		.string()
-		.toLowerCase()
-		.regex(/^[a-z][a-z0-9+.-]{1,60}$/)
-		.refine((scheme) => !FOREIGN_SCHEMES.has(scheme)),
+	scheme: schemeSchema,
 	scopes: z.array(scopeSchema).min(1).max(SCOPES.length),
 });
 export type ConnectRequest = z.infer<typeof connectSchema>;

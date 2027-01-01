@@ -11,6 +11,8 @@ export interface Context {
 	storage: Storage;
 	/** The address people open, without a slash at its end */
 	origin: string;
+	/** The links of the only launcher that may connect; null: any may */
+	scheme: string | null;
 	limits: Limits;
 	/** How many accounts one address can make in a day; 0 is no limit */
 	accountsPerAddress: number;
@@ -28,6 +30,7 @@ export const contextOf = (
 	db,
 	storage,
 	origin: config.PUBLIC_URL.origin,
+	scheme: config.LAUNCHER_SCHEME ?? null,
 	limits: {
 		quota: config.QUOTA_MB,
 		maxBackup: config.MAX_BACKUP_MB,

@@ -94,7 +94,7 @@ const addressOf = (c: HonoContext) =>
 
 /** What the panel's pages use, with a browser's session. */
 export const panel = (context: Context) => {
-	const { db, storage, origin, limits, signIn } = context;
+	const { db, storage, origin, limits, signIn, scheme } = context;
 	const secure = origin.startsWith("https:");
 	// The prefix makes browsers refuse one that another subdomain set
 	const cookie = secure ? "__Host-session" : "session";
@@ -159,6 +159,8 @@ export const panel = (context: Context) => {
 					return c.body(null, 204);
 				},
 			)
+			/** What the pages need before anyone signs in */
+			.get("/site", (c) => c.json({ scheme }))
 			.get("/sign-in", async (c) => {
 				const { accounts } = await readLimits(db, limits);
 				const open = (await isOpen()) && !(await isFull(db, accounts));
@@ -356,6 +358,9 @@ export const panel = (context: Context) => {
 			)
 			.post("/connect", valid("json", connectSchema), async (c) => {
 				const request = c.req.valid("json");
+				// Its data would mix with that of the launcher this is for
+				if (scheme && request.scheme !== scheme)
+					throw new ApiError(403, "other_launcher");
 				const code = await allowDevice(db, c.var.user.id, request);
 				const query = new URLSearchParams({ code, state: request.state });
 				return c.json({

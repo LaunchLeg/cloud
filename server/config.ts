@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
-import { MAX_BACKUP_MB, registrationSchema } from "../shared/schemas.ts";
+import {
+	MAX_BACKUP_MB,
+	registrationSchema,
+	schemeSchema,
+} from "../shared/schemas.ts";
 
 const MB = 1024 * 1024;
 
@@ -32,6 +36,8 @@ const settings = z.object({
 			(url) => url.pathname === "/" && !url.search && !url.hash,
 			"must be an address of its own, without a path",
 		),
+	// Without it every launcher can connect
+	LAUNCHER_SCHEME: schemeSchema.optional(),
 	DATABASE_URL: z.string().optional(),
 	DATA_DIR: z
 		.string()
