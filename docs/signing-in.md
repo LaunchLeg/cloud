@@ -66,9 +66,12 @@ OIDC_NAME=Example ID      # what the button says
 ## Behind a proxy
 
 The server also counts wrong passwords by the address they come from: after 50 in 15
-minutes, passwords stop working for that address. It learns the address from the
+minutes, passwords stop working for that address. If you
+[let anyone join](people.md#let-anyone-join), it counts new accounts the same way. It learns the address from the
 `X-Forwarded-For` header, which Caddy and `tailscale serve` send.
 
-- **If your proxy doesn't send it,** wrong passwords are only counted by username.
+- **If your proxy doesn't send it,** wrong passwords are only counted by username, and
+  new accounts not at all.
 - **Behind two proxies,** such as Cloudflare in front of Caddy, everyone may look like one
-  address. 50 wrong passwords from anyone then stop passwords for all.
+  address. 50 wrong passwords from anyone then stop passwords for all, and after 5 new
+  accounts nobody can make another that day. Set `ACCOUNTS_PER_ADDRESS=0` there.

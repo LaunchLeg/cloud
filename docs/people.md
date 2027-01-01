@@ -37,7 +37,21 @@ Choose **Only people you invite** to close it again, at once. Accounts already m
 
 > [!WARNING]
 > Each new account can fill its whole [space](settings.md#limits-for-saves), 5 GB unless
-> you change it. Lower it before you open the server.
+> you change it. Set these limits before you open the server.
+
+For example, 500 MB for each person, 5 backups of each version of a game, and 100 GB and
+1000 accounts at most:
+
+```sh
+QUOTA_MB=500
+KEEP_BACKUPS=5
+TOTAL_MB=100000
+MAX_ACCOUNTS=1000
+```
+
+One address can make 5 accounts in a day. If your server is
+[behind two proxies](signing-in.md#behind-a-proxy), change that with
+[`ACCOUNTS_PER_ADDRESS`](settings.md#new-accounts).
 
 ## Add another computer
 
@@ -77,8 +91,7 @@ weeks. Before going back to one, **Library** lists what would change.
 - **People:** each person's space, launchers and saves. A person's page is also where you
   rename them, reset a forgotten password, make a sign-in link, and suspend or delete
   the account.
-- **Settings:** the [limits for saves](settings.md#limits-for-saves), and who can make an
-  account.
+- **Settings:** the [limits](settings.md#limits-for-saves), and who can make an account.
 
 The owner can download and delete anybody's saves, and sign in as anyone. Tell the
 people you invite.

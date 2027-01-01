@@ -24,6 +24,7 @@ docker compose up -d
 | `QUOTA_MB` | `5120` | Space for each person, in MB |
 | `MAX_BACKUP_MB` | `1024` | The largest backup, in MB. 5000 at most |
 | `KEEP_BACKUPS` | `10` | How many backups of each version of a game are kept |
+| `TOTAL_MB` | no limit | Space for everyone together, in MB. Once it is full, nobody can back up until something is deleted |
 
 These are only the defaults. The owner can change them in the panel, under **Manage the
 server → Settings**, and give one person their own space on that person's page.
@@ -33,9 +34,11 @@ server → Settings**, and give one person their own space on that person's page
 | Setting | Default | What it is |
 | --- | --- | --- |
 | `REGISTRATION` | `invite` | `invite`: only people the owner invites. `open`: [anyone](people.md#let-anyone-join) |
+| `MAX_ACCOUNTS` | no limit | With `open`, how many accounts there can be. People you add or invite count, but are never refused |
+| `ACCOUNTS_PER_ADDRESS` | `5` | With `open`, how many accounts one address can make in a day. `0` is no limit. See [Behind a proxy](signing-in.md#behind-a-proxy) |
 
-The owner can change it in the panel too, under **Manage the server → Settings**. What
-they choose there counts over this one.
+The owner can change the first two in the panel too, under **Manage the server → Settings**. What
+they choose there counts over these.
 
 ## Ways to sign in
 
