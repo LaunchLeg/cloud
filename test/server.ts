@@ -48,7 +48,15 @@ export const startServer = async (
 		db,
 		storage,
 		origin: ORIGIN,
-		limits: { quota: 10 * MB, maxBackup: 5 * MB, keep: 3, ...limits },
+		limits: {
+			quota: 10 * MB,
+			maxBackup: 5 * MB,
+			keep: 3,
+			total: null,
+			accounts: null,
+			...limits,
+		},
+		accountsPerAddress: 2,
 		registration,
 		signIn: { passwords: true, providers },
 	});

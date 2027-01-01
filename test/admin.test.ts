@@ -19,7 +19,13 @@ const player = async (name: string) => {
 const get = async <T>(path: string) =>
 	(await (await boss("GET", `/admin${path}`)).json()) as T;
 type Backups = { id: string; appId: string; locked: boolean }[];
-const NONE = { quotaMb: null, maxBackupMb: null, keep: null };
+const NONE = {
+	quotaMb: null,
+	maxBackupMb: null,
+	keep: null,
+	totalMb: null,
+	accounts: null,
+};
 
 test("a member gets at nothing of the owner's side", async () => {
 	const { page, launcher, id } = await player("member");
@@ -159,4 +165,30 @@ test("limits set in the panel count at once, and clear to the defaults", async (
 	expect(
 		(await boss("PATCH", own, { quotaMb: 3, status: "suspended" })).status,
 	).toBe(404);
+});
+
+test("everyone's saves together stay under the server's limit, also at once", async () => {
+	// With those whose file never came: they hold their room too
+	const used = (await get<{ usedBytes: number }[]>("/users")).reduce(
+		(sum, { usedBytes }) => sum + usedBytes,
+		0,
+	);
+	const launchers = await Promise.all(
+		["full-a", "full-b", "full-c"].map(async (name) => player(name)),
+	);
+	const room = Math.ceil(used / MB) + 1;
+	await boss("PUT", "/admin/settings", { ...NONE, totalMb: room });
+	const size = Math.floor((room * MB - used) / 2);
+	const answers = await Promise.all(
+		launchers.map(({ launcher }, index) =>
+			server.announce(launcher, Buffer.alloc(size, index)),
+		),
+	);
+	const refused = answers.filter(({ status }) => status !== 200);
+	expect(refused.map(({ status }) => status)).toEqual([507]);
+	expect(await refused[0]?.json()).toEqual({ error: "server_full" });
+	expect(await get("/overview")).toMatchObject({
+		limits: { total: room * MB, accounts: null },
+	});
+	await boss("PUT", "/admin/settings", NONE);
 });

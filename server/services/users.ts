@@ -236,6 +236,8 @@ const withUsage = (db: Db) =>
 		.orderBy(asc(users.createdAt))
 		.$dynamic();
 
+export const countUsers = async (db: Db) => db.$count(users);
+
 /** Everyone, with what they use. */
 export const listUsers = async (db: Db) => withUsage(db);
 

@@ -48,6 +48,7 @@ import { readLimits, readRegistration } from "../services/settings.ts";
 import {
 	cancelSignup,
 	finishSignup,
+	isFull,
 	readSignup,
 	startSignup,
 } from "../services/signups.ts";
@@ -159,7 +160,8 @@ export const panel = (context: Context) => {
 				},
 			)
 			.get("/sign-in", async (c) => {
-				const open = await isOpen();
+				const { accounts } = await readLimits(db, limits);
+				const open = (await isOpen()) && !(await isFull(db, accounts));
 				const token = getCookie(c, signupCookie);
 				return c.json({
 					passwords: signIn.passwords,
@@ -173,7 +175,11 @@ export const panel = (context: Context) => {
 				if (!(await isOpen())) throw new ApiError(403, "registration_closed");
 				const token = getCookie(c, signupCookie);
 				if (!token) throw new ApiError(410, "signup_expired");
-				const user = await finishSignup(db, token, c.req.valid("json"));
+				const user = await finishSignup(db, token, c.req.valid("json"), {
+					accounts: (await readLimits(db, limits)).accounts,
+					address: addressOf(c),
+					perAddress: context.accountsPerAddress,
+				});
 				deleteCookie(c, signupCookie, options);
 				remember(c, await startSession(db, user.id));
 				return c.body(null, 204);
@@ -223,6 +229,8 @@ export const panel = (context: Context) => {
 							return;
 						}
 						if (!(await isOpen())) throw new ApiError(404, "identity_unknown");
+						if (await isFull(db, (await readLimits(db, limits)).accounts))
+							throw new ApiError(403, "accounts_full");
 						// The sign-in page then asks for a username
 						setCookie(c, signupCookie, await startSignup(db, id, identity), {
 							...options,

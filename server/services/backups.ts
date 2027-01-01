@@ -1,7 +1,7 @@
 import type { Readable } from "node:stream";
 import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import type { NewBackup } from "../../shared/schemas.ts";
-import type { Db } from "../db/index.ts";
+import { type Db, oneAtATime } from "../db/index.ts";
 import { backups, users } from "../db/schema.ts";
 import { ApiError } from "../errors.ts";
 import { MissingFile, type Storage, WrongFile } from "../storage/index.ts";
@@ -19,15 +19,23 @@ export interface BackupLimits {
 	quota: number;
 	maxBackup: number;
 	keep: number;
+	/** For everyone together; null is no limit */
+	total: number | null;
 }
 
-const usage = async (db: Db, userId: string) => {
+/** Of everyone without a `userId`. */
+const usage = async (db: Db, userId?: string) => {
 	const [row] = await db
 		.select({
 			used: sql<number>`coalesce(sum(${backups.size}), 0)`.mapWith(Number),
 		})
 		.from(backups)
-		.where(and(eq(backups.userId, userId), ne(backups.state, "deleted")));
+		.where(
+			and(
+				userId === undefined ? undefined : eq(backups.userId, userId),
+				ne(backups.state, "deleted"),
+			),
+		);
 	return row?.used ?? 0;
 };
 
@@ -87,6 +95,11 @@ export const announceBackup = (
 		const used = await usage(tx, user.id);
 		if (used + backup.size > (user.quotaBytes ?? limits.quota))
 			throw new ApiError(507, "quota_full");
+		if (limits.total !== null) {
+			await oneAtATime(tx, "space");
+			if ((await usage(tx)) + backup.size > limits.total)
+				throw new ApiError(507, "server_full");
+		}
 		const [added] = await tx
 			.insert(backups)
 			.values({ ...backup, userId: user.id, deviceId: device.id })

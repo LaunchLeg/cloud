@@ -24,6 +24,10 @@ const MESSAGES: Record<string, string> = {
 		"No account here is linked to that one. Sign in another way, then link it under Account.",
 	identity_taken: "That account is already linked to someone here.",
 	signup_expired: "That took too long. Sign in with that account again.",
+	accounts_full:
+		"This server has no room for more accounts. Ask its owner for an invitation.",
+	too_many_accounts:
+		"Too many accounts were made from your network today. Try again tomorrow.",
 	registration_closed:
 		"This server takes no new accounts now. Ask its owner for an invitation.",
 	registration_no_provider:

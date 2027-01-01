@@ -3,7 +3,7 @@ import { readConfig } from "../server/config.ts";
 import { signups } from "../server/db/schema.ts";
 import { openProviders } from "../server/oauth.ts";
 import { forgetExpired } from "../server/services/access.ts";
-import { findUser } from "../server/services/users.ts";
+import { countUsers, findUser } from "../server/services/users.ts";
 import { startOidc } from "./oidc.ts";
 import { ORIGIN, startServer, travel } from "./server.ts";
 
@@ -143,6 +143,50 @@ test("only the owner changes it", async () => {
 			})
 		).status,
 	).toBe(403);
+});
+
+test("once there are enough accounts, only the owner adds people", async () => {
+	const limit = (accounts: number | null) =>
+		boss("PUT", "/admin/settings", {
+			quotaMb: null,
+			maxBackupMb: null,
+			keep: null,
+			totalMb: null,
+			accounts,
+		});
+	const { page: first } = await arrive("last-a");
+	const { page: second } = await arrive("last-b");
+	const people = await countUsers(server.db);
+	await limit(people + 1);
+	const answers = await Promise.all([
+		first("POST", "/signup", { username: "last-a" }),
+		second("POST", "/signup", { username: "last-b" }),
+	]);
+	expect(answers.map(({ status }) => status).sort()).toEqual([204, 403]);
+	expect((await offered(server.browser())).open).toBe(false);
+	expect((await arrive("last-c")).at).toContain("problem=accounts_full");
+	await server.signUp("extra");
+	expect(await countUsers(server.db)).toBe(people + 2);
+	await limit(null);
+});
+
+test("one address makes only so many accounts in a day", async () => {
+	const join = async (name: string, from: string, username = name) =>
+		(await arrive(name)).page(
+			"POST",
+			"/signup",
+			{ username },
+			{ "X-Forwarded-For": from },
+		);
+	expect((await join("flood-a", "203.0.113.9")).status).toBe(204);
+	// Made no account, so it doesn't count
+	expect((await join("flood-x", "203.0.113.9", "boss")).status).toBe(409);
+	expect((await join("flood-b", "203.0.113.9")).status).toBe(204);
+	expect(await errorOf(await join("flood-c", "203.0.113.9"))).toEqual([
+		429,
+		"too_many_accounts",
+	]);
+	expect((await join("flood-d", "203.0.113.10")).status).toBe(204);
 });
 
 test("it needs a way to sign in with an account elsewhere", async () => {

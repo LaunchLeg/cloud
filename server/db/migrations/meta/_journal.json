@@ -43,6 +43,13 @@
       "when": 1798808533969,
       "tag": "0005_registration",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798809229000,
+      "tag": "0006_limits",
+      "breakpoints": true
     }
   ]
 }

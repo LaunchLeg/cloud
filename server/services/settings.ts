@@ -10,25 +10,31 @@ import type { BackupLimits } from "./backups.ts";
 
 const ROW = 1;
 
+export interface Limits extends BackupLimits {
+	/** How many accounts there can be before no stranger makes another; null is no limit */
+	accounts: number | null;
+}
+
 export const readSettings = async (db: Db) => {
 	const [row] = await db.select().from(settings);
 	return {
 		quota: row?.quotaBytes ?? null,
 		maxBackup: row?.maxBackupBytes ?? null,
 		keep: row?.keepBackups ?? null,
+		total: row?.totalBytes ?? null,
+		accounts: row?.maxAccounts ?? null,
 	};
 };
 
 /** The limits that count now. */
-export const readLimits = async (
-	db: Db,
-	defaults: BackupLimits,
-): Promise<BackupLimits> => {
+export const readLimits = async (db: Db, defaults: Limits): Promise<Limits> => {
 	const own = await readSettings(db);
 	return {
 		quota: own.quota ?? defaults.quota,
 		maxBackup: own.maxBackup ?? defaults.maxBackup,
 		keep: own.keep ?? defaults.keep,
+		total: own.total ?? defaults.total,
+		accounts: own.accounts ?? defaults.accounts,
 	};
 };
 
@@ -66,12 +72,14 @@ const inBytes = (mb: number | null) => mb && mb * MB;
 
 export const saveSettings = async (
 	db: Db,
-	{ quotaMb, maxBackupMb, keep }: LimitChange,
+	{ quotaMb, maxBackupMb, keep, totalMb, accounts }: LimitChange,
 ) => {
 	const values = {
 		quotaBytes: inBytes(quotaMb),
 		maxBackupBytes: inBytes(maxBackupMb),
 		keepBackups: keep,
+		totalBytes: inBytes(totalMb),
+		maxAccounts: accounts,
 	};
 	await db
 		.insert(settings)

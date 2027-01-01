@@ -2,18 +2,23 @@ import { eq, sql } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import { attempts } from "../db/schema.ts";
 import { ApiError } from "../errors.ts";
-import { after } from "./tokens.ts";
+import { after, DAY } from "./tokens.ts";
 
 const WINDOW = 15 * 60_000;
 const PER_USER = 10;
 const PER_ADDRESS = 50;
 
 /** Counts a try before it is made, so many at once don't get past the limit. */
-const count = async (db: Db, key: string, max: number) => {
+const count = async (
+	db: Db,
+	key: string,
+	max: number,
+	{ window = WINDOW, error = "too_many_attempts" } = {},
+) => {
 	const over = sql`${attempts.resetAt} < now()`;
 	const [row] = await db
 		.insert(attempts)
-		.values({ key, count: 1, resetAt: after(WINDOW) })
+		.values({ key, count: 1, resetAt: after(window) })
 		.onConflictDoUpdate({
 			target: attempts.key,
 			set: {
@@ -22,7 +27,7 @@ const count = async (db: Db, key: string, max: number) => {
 			},
 		})
 		.returning({ count: attempts.count });
-	if ((row?.count ?? 0) > max) throw new ApiError(429, "too_many_attempts");
+	if ((row?.count ?? 0) > max) throw new ApiError(429, error);
 };
 
 /** An IPv6 network counts as one address: a home has a whole /64. */
@@ -34,6 +39,13 @@ export const networkOf = (given: string) => {
 	if (tail !== undefined) while (groups.length < 4) groups.push("0");
 	return groups.slice(0, 4).join(":").toLowerCase();
 };
+
+/** Counts an account this address makes; in its transaction, so only made ones count. */
+export const countAccount = (db: Db, address: string, max: number) =>
+	count(db, `accounts:${networkOf(address)}`, max, {
+		window: DAY,
+		error: "too_many_accounts",
+	});
 
 /**
  * Runs a check of a password unless there were too many wrong ones, for this

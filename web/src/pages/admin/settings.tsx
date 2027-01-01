@@ -27,6 +27,10 @@ const Limits = ({
 	const [quota, setQuota] = useState(inGb(own.quota));
 	const [largest, setLargest] = useState(inMb(own.maxBackup));
 	const [keep, setKeep] = useState(own.keep ? String(own.keep) : "");
+	const [total, setTotal] = useState(inGb(own.total));
+	const [accounts, setAccounts] = useState(
+		own.accounts ? String(own.accounts) : "",
+	);
 	const [saved, setSaved] = useState(false);
 	const { busy, error, run } = useAction();
 	const edit = (set: (value: string) => void) => (value: string) => {
@@ -34,7 +38,7 @@ const Limits = ({
 		set(value);
 	};
 	return (
-		<Card title="Limits for saves">
+		<Card title="Limits">
 			<form
 				className="flex flex-col gap-4"
 				onSubmit={(event) => {
@@ -46,6 +50,8 @@ const Limits = ({
 									quotaMb: mbOf(quota),
 									maxBackupMb: largest ? Number(largest) : null,
 									keep: keep ? Number(keep) : null,
+									totalMb: mbOf(total),
+									accounts: accounts ? Number(accounts) : null,
 								},
 							}),
 						);
@@ -55,10 +61,10 @@ const Limits = ({
 				}}
 			>
 				<p className="text-fg-muted">
-					They count from the next backup on. An empty field is the server's
-					default, shown in grey.
+					They count from the next backup or account on. An empty field is the
+					server's default, shown in grey.
 				</p>
-				<div className="grid gap-4 sm:grid-cols-3">
+				<div className="grid gap-4 sm:grid-cols-2">
 					<Field
 						label="Space per person, GB"
 						hint="Unless they have a limit of their own."
@@ -68,6 +74,16 @@ const Limits = ({
 						placeholder={inGb(defaults.quota)}
 						value={quota}
 						onChange={(event) => edit(setQuota)(event.target.value)}
+					/>
+					<Field
+						label="Space for everyone, GB"
+						hint="All saves together. Nobody can back up once it is full."
+						type="number"
+						min={0.1}
+						step={0.1}
+						placeholder={inGb(defaults.total) || "No limit"}
+						value={total}
+						onChange={(event) => edit(setTotal)(event.target.value)}
 					/>
 					<Field
 						label="Largest backup, MB"
@@ -90,6 +106,19 @@ const Limits = ({
 						placeholder={String(defaults.keep)}
 						value={keep}
 						onChange={(event) => edit(setKeep)(event.target.value)}
+					/>
+					<Field
+						label="Accounts"
+						hint="Once there are this many, only you can add people."
+						type="number"
+						min={1}
+						max={1000000}
+						step={1}
+						placeholder={
+							defaults.accounts ? String(defaults.accounts) : "No limit"
+						}
+						value={accounts}
+						onChange={(event) => edit(setAccounts)(event.target.value)}
 					/>
 				</div>
 				<Problem>{error}</Problem>

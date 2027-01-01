@@ -23,7 +23,7 @@ export const OverviewPage = () => {
 				<Waiting error={error} />
 			</>
 		);
-	const { people, invites, saves, disk } = data;
+	const { people, invites, saves, limits, disk } = data;
 	const launchers = people.reduce((sum, one) => sum + one.launchers, 0);
 	const largest = people
 		.filter(({ usedBytes }) => usedBytes > 0)
@@ -33,7 +33,11 @@ export const OverviewPage = () => {
 		<>
 			<PageTitle>Server</PageTitle>
 			<Stats>
-				<Stat label="People">{people.length}</Stat>
+				<Stat label="People">
+					{limits.accounts === null
+						? people.length
+						: `${people.length} of ${limits.accounts}`}
+				</Stat>
 				<Stat label="Open invitations">{invites}</Stat>
 				<Stat label="Launchers">{launchers}</Stat>
 				<Stat label="Saves">{saves.count}</Stat>
@@ -46,7 +50,11 @@ export const OverviewPage = () => {
 						total={disk.totalBytes}
 					/>
 				) : null}
-				<p className="text-fg-muted">Saves take {bytes(saves.bytes)}.</p>
+				{limits.total === null ? (
+					<p className="text-fg-muted">Saves take {bytes(saves.bytes)}.</p>
+				) : (
+					<Usage label="Saves" used={saves.bytes} total={limits.total} />
+				)}
 			</Card>
 			{largest.length > 0 && (
 				<Card title="Who uses the most">

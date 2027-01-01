@@ -2,7 +2,7 @@ import type { Registration } from "../shared/schemas.ts";
 import type { Config } from "./config.ts";
 import type { Db } from "./db/index.ts";
 import { openProviders, type Provider } from "./oauth.ts";
-import type { BackupLimits } from "./services/backups.ts";
+import type { Limits } from "./services/settings.ts";
 import type { Storage } from "./storage/index.ts";
 
 /** What the routes work with. */
@@ -11,7 +11,9 @@ export interface Context {
 	storage: Storage;
 	/** The address people open, without a slash at its end */
 	origin: string;
-	limits: BackupLimits;
+	limits: Limits;
+	/** How many accounts one address can make in a day; 0 is no limit */
+	accountsPerAddress: number;
 	/** Who can make an account, unless the owner set it in the panel */
 	registration: Registration;
 	/** The ways to sign in besides links and codes */
@@ -30,7 +32,10 @@ export const contextOf = (
 		quota: config.QUOTA_MB,
 		maxBackup: config.MAX_BACKUP_MB,
 		keep: config.KEEP_BACKUPS,
+		total: config.TOTAL_MB,
+		accounts: config.MAX_ACCOUNTS,
 	},
+	accountsPerAddress: config.ACCOUNTS_PER_ADDRESS,
 	registration: config.REGISTRATION,
 	signIn: {
 		passwords: config.PASSWORDS,

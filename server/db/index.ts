@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
@@ -12,6 +13,16 @@ export const MIGRATIONS = new URL("./migrations", import.meta.url);
 
 // Any number, the same for every instance of the server
 const MIGRATION_LOCK = 7_265_001;
+
+const LOCKS = { space: 7_265_002, accounts: 7_265_003 };
+
+/**
+ * Until the transaction ends, others that ask for the same wait. For limits that
+ * count everyone: two at once would each see room for one more.
+ */
+export const oneAtATime = async (tx: Db, what: keyof typeof LOCKS) => {
+	await tx.execute(sql`select pg_advisory_xact_lock(${LOCKS[what]}::bigint)`);
+};
 
 /** Connects and brings the tables up to date, one instance at a time. */
 export const openDb = async (url: string | undefined) => {

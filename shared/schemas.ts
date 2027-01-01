@@ -76,11 +76,13 @@ export const quotaMbSchema = z.int().positive().max(100_000_000);
 /** S3 takes at most 5 GB at once */
 export const MAX_BACKUP_MB = 5000;
 
-/** The server's limits for backups; null is its default. */
+/** The server's limits; null is its default. */
 export const limitsSchema = z.object({
 	quotaMb: quotaMbSchema.nullable(),
 	maxBackupMb: z.int().positive().max(MAX_BACKUP_MB).nullable(),
 	keep: z.int().positive().max(1000).nullable(),
+	totalMb: z.int().positive().max(1_000_000_000).nullable(),
+	accounts: z.int().positive().max(1_000_000).nullable(),
 });
 export type LimitChange = z.infer<typeof limitsSchema>;
 

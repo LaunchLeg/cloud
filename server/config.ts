@@ -12,6 +12,9 @@ const megabytes = (fallback: number) =>
 		.default(fallback)
 		.transform((mb) => Math.round(mb * MB));
 
+/** Without a value there is no limit. */
+const atMost = z.coerce.number().int().positive().optional();
+
 const isLocal = ({ hostname }: URL) =>
 	hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 
@@ -41,6 +44,10 @@ const settings = z.object({
 		`must be ${MAX_BACKUP_MB} at most`,
 	),
 	KEEP_BACKUPS: z.coerce.number().int().positive().default(10),
+	TOTAL_MB: atMost.transform((mb) => (mb ? mb * MB : null)),
+	MAX_ACCOUNTS: atMost.transform((count) => count ?? null),
+	// 0: no limit
+	ACCOUNTS_PER_ADDRESS: z.coerce.number().int().nonnegative().default(5),
 	// The owner can change it in the panel
 	REGISTRATION: registrationSchema.default("invite"),
 	STORAGE: z.enum(["local", "s3"]).default("local"),

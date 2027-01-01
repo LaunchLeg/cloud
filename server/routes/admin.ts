@@ -222,10 +222,11 @@ export const admin = (context: Context) => {
 				}),
 			)
 			.get("/overview", async (c) => {
-				const [people, open, saves, disk] = await Promise.all([
+				const [people, open, saves, counted, disk] = await Promise.all([
 					listUsers(db),
 					listInvites(db),
 					countBackups(db),
+					readLimits(db, limits),
 					// The page is worth showing without it
 					storage.space?.().catch(() => undefined),
 				]);
@@ -233,6 +234,7 @@ export const admin = (context: Context) => {
 					people,
 					invites: open.length,
 					saves,
+					limits: { total: counted.total, accounts: counted.accounts },
 					disk: disk ?? null,
 				});
 			})

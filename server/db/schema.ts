@@ -132,6 +132,8 @@ export const settings = pgTable("settings", {
 	quotaBytes: bigint("quota_bytes", { mode: "number" }),
 	maxBackupBytes: bigint("max_backup_bytes", { mode: "number" }),
 	keepBackups: integer("keep_backups"),
+	totalBytes: bigint("total_bytes", { mode: "number" }),
+	maxAccounts: integer("max_accounts"),
 	registration: text({ enum: ["invite", "open"] }),
 });
 
